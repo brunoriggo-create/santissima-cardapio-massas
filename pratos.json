@@ -1,11 +1,11 @@
 {
   "atualizado_em": "2026-12-03",
   "novidade_da_semana": {
-    "ativo": false,
-    "nome": "",
+    "ativo": true,
+    "nome": "Hambúrguer Bonzão",
     "preco": 0,
-    "peso_g": 0,
-    "descricao": "",
+    "peso_g": 140,
+    "descricao": "140 g de blend de carne de peito de boi e costela, pão brioche, molho do chef, rodela de tomate, queijo cheddar e bacon crocante.",
     "foto": "",
     "disponivel": true
   },
