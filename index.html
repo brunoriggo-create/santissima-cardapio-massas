@@ -50,6 +50,9 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 .add{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--red);color:#fff;font:700 15px Poppins,sans-serif;cursor:pointer}
 .qty{display:flex;align-items:center;gap:6px}.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 20px Poppins,sans-serif;cursor:pointer}
 .qty b{min-width:26px;text-align:center;font-size:18px}
+.pt.nv{border-color:var(--red);box-shadow:0 0 0 2px var(--red);grid-column:1/-1}.pt.nv .bdg{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--red);padding:3px 10px;border-radius:99px}
+@media(min-width:700px){.pt.nv{flex-direction:row}.pt.nv .ph{flex:0 0 46%;aspect-ratio:auto;min-height:240px}}
+.pt .ph.vz{display:grid;place-items:center;background:linear-gradient(135deg,#C4243E,#8f1a2d);color:#fff;font-weight:800;font-size:22px;text-align:center;padding:20px}
 .add.off{background:#5d6b67;color:#d6dfdc;cursor:not-allowed}.pt.na .ph img{filter:grayscale(1);opacity:.55}.pt.na h3,.pt.na .pr{opacity:.6}
 .add:focus-visible,.qty button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
@@ -102,7 +105,7 @@ const WA='5571981568965';
 let P=[];
 let Q=[];const $=id=>document.getElementById(id),brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function card(p,i){const ok=p.disponivel!==false;return`<article class="pt${Q[i]?' on':''}${ok?'':' na'}"><div class="ph"><img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy"></div><div class="bd"><h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><div class="ft"><span class="pr">${brl(p.preco)}<small>${p.peso_g} g</small></span>${!ok?`<button type="button" class="add off" disabled>Indisponível hoje</button>`:Q[i]?`<span class="qty"><button type="button" data-m="${i}" aria-label="Tirar um ${esc(p.nome)}">−</button><b>${Q[i]}</b><button type="button" data-p="${i}" aria-label="Mais um ${esc(p.nome)}">+</button></span>`:`<button type="button" class="add" data-p="${i}">Quero</button>`}</div></div></article>`}
+function card(p,i){const ok=p.disponivel!==false;return`<article class="pt${Q[i]?' on':''}${ok?'':' na'}${p.nv?' nv':''}">${p.foto?`<div class="ph"><img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy"></div>`:`<div class="ph vz">Novidade da Semana</div>`}<div class="bd">${p.nv?'<span class="bdg">NOVIDADE DA SEMANA</span>':''}<h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><div class="ft"><span class="pr">${brl(p.preco)}<small>${p.peso_g} g</small></span>${!ok?`<button type="button" class="add off" disabled>Indisponível hoje</button>`:Q[i]?`<span class="qty"><button type="button" data-m="${i}" aria-label="Tirar um ${esc(p.nome)}">−</button><b>${Q[i]}</b><button type="button" data-p="${i}" aria-label="Mais um ${esc(p.nome)}">+</button></span>`:`<button type="button" class="add" data-p="${i}">Quero</button>`}</div></div></article>`}
 function draw(){$('grid').innerHTML=P.map(card).join('')}
 const fv=id=>$(id).value.trim(),cond=()=>$('fk').checked;
 function render(){
@@ -131,7 +134,7 @@ $('cta').addEventListener('click',e=>{
   if(miss.length){e.preventDefault();miss.forEach(id=>$(id).classList.add('err'));$('ent').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$(miss[0]).focus({preventScroll:true}),350);return}
   if(gaOn)gtag('event','pedido_whatsapp',{currency:'BRL',value:P.reduce((s,p,i)=>s+p.preco*Q[i],0),pratos:n,cardapio:'massas',bairro:cond()?'condominio':fv('fb').slice(0,40)});
 });
-fetch('pratos.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{P=d.pratos;Q=P.map(()=>0);draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
+fetch('pratos.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
 render();
 }
 </script>

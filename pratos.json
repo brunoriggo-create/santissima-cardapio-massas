@@ -1,5 +1,14 @@
 {
   "atualizado_em": "2026-12-03",
+  "novidade_da_semana": {
+    "ativo": false,
+    "nome": "",
+    "preco": 0,
+    "peso_g": 0,
+    "descricao": "",
+    "foto": "",
+    "disponivel": true
+  },
   "pratos": [
     {
       "nome": "Arroz Cremoso de Carne-Seca",
