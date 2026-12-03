@@ -1,0 +1,85 @@
+{
+  "atualizado_em": "2026-12-03",
+  "pratos": [
+    {
+      "nome": "Arroz Cremoso de Carne-Seca",
+      "preco": 28,
+      "peso_g": 450,
+      "descricao": "Arroz cremoso com carne-seca desfiada, tomate-cereja e cebolinha.",
+      "foto": "img/arroz-carne-seca.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Espaguete à Bolonhesa",
+      "preco": 27,
+      "peso_g": 500,
+      "descricao": "Espaguete com molho bolonhesa de carne moída cozido lentamente com especiarias, e parmesão.",
+      "foto": "img/espaguete-bolonhesa.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Fettuccine Cremoso com Alcatra",
+      "preco": 34,
+      "peso_g": 500,
+      "descricao": "Fettuccine ao molho de alho com tiras de alcatra e parmesão.",
+      "foto": "img/fettuccine-alcatra.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Lasanha à Bolonhesa",
+      "preco": 29,
+      "peso_g": 500,
+      "descricao": "Camadas de massa, molho bolonhesa e queijo gratinado.",
+      "foto": "img/lasanha-bolonhesa.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Lasanha Napolitana",
+      "preco": 25,
+      "peso_g": 500,
+      "descricao": "Queijo, presunto, molho pomodoro, orégano e tomate.",
+      "foto": "img/lasanha-napolitana.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Lasanha Quatro Queijos",
+      "preco": 32,
+      "peso_g": 500,
+      "descricao": "Massa em camadas com molho de quatro queijos, gratinada.",
+      "foto": "img/lasanha-4-queijos.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Nhoque à Bolonhesa",
+      "preco": 25,
+      "peso_g": 400,
+      "descricao": "Nhoque com molho bolonhesa de carne moída.",
+      "foto": "img/nhoque-bolonhesa.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Nhoque Quatro Queijos",
+      "preco": 28,
+      "peso_g": 400,
+      "descricao": "Nhoque ao molho de quatro queijos com parmesão.",
+      "foto": "img/nhoque-4-queijos.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Penne à Moda",
+      "preco": 28,
+      "peso_g": 500,
+      "descricao": "Penne ao molho de tomate com carne de panela, tomate-cereja e cebolinha.",
+      "foto": "img/penne-a-moda.webp",
+      "disponivel": true
+    },
+    {
+      "nome": "Nhoque da Nona",
+      "preco": 25,
+      "peso_g": 400,
+      "descricao": "Nhoque artesanal com creme de cenoura apurado no caldo de legumes, pimenta-rosa e especiarias.",
+      "foto": "img/nhoque-bolonhesa.webp",
+      "disponivel": true
+    }
+  ]
+}
