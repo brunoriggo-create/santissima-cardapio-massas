@@ -18,7 +18,7 @@ Quando o Bruno pedir para mudar o cardápio, altere **somente o arquivo `pratos.
 - **"Tudo disponível"** → coloque `"disponivel": true` em todos.
 - **Mudar preço** → altere só o número em `"preco"` (sem R$, use ponto para centavos: 27.5).
 - **Novidade da Semana** (card em destaque no topo, com selo vermelho) → preencha o bloco `"novidade_da_semana"`:
-  `"nome"`, `"preco"`, `"peso_g"`, `"descricao"` e, se tiver, `"foto"` (ex.: `"img/nome-da-foto.webp"`, arquivo enviado para a pasta `img/`). Depois troque `"ativo": false` por `"ativo": true`.
+  `"nome"`, `"preco"`, `"peso_g"` (use 0 para não mostrar o peso), `"descricao"` e, se tiver, `"foto"` (ex.: `"img/nome-da-foto.webp"`, arquivo enviado para a pasta `img/`). Depois troque `"ativo": false` por `"ativo": true`.
   Sem foto, o card mostra um quadro vermelho escrito "Novidade da Semana". Para tirar a novidade, volte `"ativo"` para `false`.
   O card só aparece se `"ativo"` for `true`, com nome e preço preenchidos.
 - Atualize `"atualizado_em"` com a data de hoje (AAAA-MM-DD).

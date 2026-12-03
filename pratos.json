@@ -4,7 +4,7 @@
     "ativo": true,
     "nome": "Hambúrguer Bonzão",
     "preco": 24,
-    "peso_g": 140,
+    "peso_g": 0,
     "descricao": "140 g de blend de carne de peito de boi e costela, pão brioche, molho do chef, rodela de tomate, queijo cheddar e bacon crocante.",
     "foto": "img/hamburguer-bonzao.webp",
     "disponivel": true
@@ -87,7 +87,7 @@
       "preco": 25,
       "peso_g": 400,
       "descricao": "Nhoque artesanal com creme de cenoura apurado no caldo de legumes, pimenta-rosa e especiarias.",
-      "foto": "img/nhoque-bolonhesa.webp",
+      "foto": "img/nhoque-da-nona.webp",
       "disponivel": true
     }
   ]
