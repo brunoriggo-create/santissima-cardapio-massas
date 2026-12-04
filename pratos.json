@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-03",
+  "atualizado_em": "2026-12-04",
   "novidade_da_semana": {
     "ativo": true,
     "nome": "Hambúrguer Bonzão",
@@ -10,6 +10,14 @@
     "disponivel": true
   },
   "pratos": [
+    {
+      "nome": "Spaghetti ao Pomodoro",
+      "preco": 23,
+      "peso_g": 500,
+      "descricao": "Espaguete ao molho pomodoro com tomate-cereja, manjericão e parmesão.",
+      "foto": "img/spaghetti-pomodoro.webp",
+      "disponivel": true
+    },
     {
       "nome": "Arroz Cremoso de Carne-Seca",
       "preco": 28,
