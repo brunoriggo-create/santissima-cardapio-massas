@@ -104,7 +104,7 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 <script>
 {
 const WA='5571981568965';
-// Pratos, preços e disponibilidade: pratos.json. Fonte original: planilha "Cardápio Grupos – Massas Santíssima" (preenchida pelo Bruno em 03/12/2026)
+// Pratos, preços e disponibilidade: painel /admin (API /api/cardapio); pratos.json é só a carga inicial e reserva. Fonte original: planilha "Cardápio Grupos – Massas Santíssima" (preenchida pelo Bruno em 03/12/2026)
 let P=[];
 let Q=[];const $=id=>document.getElementById(id),brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +137,7 @@ $('cta').addEventListener('click',e=>{
   if(miss.length){e.preventDefault();miss.forEach(id=>$(id).classList.add('err'));$('ent').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$(miss[0]).focus({preventScroll:true}),350);return}
   if(gaOn)gtag('event','pedido_whatsapp',{currency:'BRL',value:P.reduce((s,p,i)=>s+p.preco*Q[i],0),pratos:n,cardapio:'massas',bairro:cond()?'condominio':fv('fb').slice(0,40)});
 });
-fetch('pratos.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
+fetch('/api/cardapio',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('pratos.json',{cache:'no-store'}).then(r=>r.json())).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
 render();
 }
 </script>

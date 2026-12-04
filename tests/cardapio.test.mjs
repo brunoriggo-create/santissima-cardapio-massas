@@ -1,0 +1,51 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {createApp,MAX_PRATOS} from '../lib/cardapio.mjs';
+class MemoryStore{m=new Map();n=0;async get(k){return structuredClone(this.m.get(k)?.data??null)}async getWithMetadata(k){return structuredClone(this.m.get(k)||null)}
+ async setJSON(k,d,o={}){const old=this.m.get(k);if(o.onlyIfNew&&old||o.onlyIfMatch&&old?.etag!==o.onlyIfMatch)return{modified:false};const etag=String(++this.n);this.m.set(k,{data:structuredClone(d),etag});return{modified:true,etag}}
+ async set(k,d,o={}){this.m.set(k,{data:d,metadata:o.metadata||{},etag:String(++this.n)});return{modified:true}}async delete(k){this.m.delete(k)}}
+const O='https://cardapio.test';const seed=JSON.parse(readFileSync(new URL('../pratos.json',import.meta.url)));
+function setup(t0=Date.parse('2026-12-04T15:00:00Z')){let t=t0;const store=new MemoryStore();const app=createApp({store,env:{ADMIN_EMAIL:'adm@x.com',SETUP_TOKEN:'s'.repeat(40)},now:()=>t,seed:async()=>structuredClone(seed)});
+ const jar={};const call=async(body,who='adm')=>{const r=await app.handle(new Request(O+'/api/cardapio',{method:'POST',headers:{'content-type':'application/json',origin:O,...(jar[who]?{cookie:jar[who]}:{})},body:JSON.stringify(body)}));const c=r.headers.get('set-cookie');if(c)jar[who]=c.split(';')[0];return{status:r.status,body:await r.json()}};
+ const pub=async()=>(await app.handle(new Request(O+'/api/cardapio'))).json();
+ return{call,pub,store,app,setNow:v=>t=v};}
+
+test('antes de ativar, o público vê o pratos.json',async()=>{const {pub}=setup();const m=await pub();assert.equal(m.pratos.length,seed.pratos.length);assert.equal(m.pratos[0].nome,seed.pratos[0].nome);});
+
+test('fluxo: ativar, desligar, acabou hoje volta amanhã, editar preço, novidade',async()=>{
+ const {call,pub,setNow}=setup();
+ assert.equal((await call({action:'setup',setupToken:'x'.repeat(40),password:'senha-forte-1'})).status,403);
+ assert.equal((await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'})).status,200);
+ let v=(await call({action:'ver'})).body;const p0=v.menu.pratos[0],p1=v.menu.pratos[1];
+ await call({action:'disp',id:p0.id,valor:false});let m=await pub();assert.equal(m.pratos[0].disponivel,false);
+ await call({action:'disp',id:p1.id,valor:'hoje'});m=await pub();assert.equal(m.pratos[1].disponivel,false);
+ setNow(Date.parse('2026-12-05T10:00:00Z'));m=await pub();assert.equal(m.pratos[1].disponivel,true);assert.equal(m.pratos[0].disponivel,false);
+ await call({action:'salvar',id:p0.id,nome:p0.nome,preco:'24,50',peso_g:500,descricao:p0.descricao});m=await pub();assert.equal(m.pratos[0].preco,24.5);
+ await call({action:'tudo-disp'});m=await pub();assert.ok(m.pratos.every(p=>p.disponivel));
+ await call({action:'novidade-ativa',ativo:false});m=await pub();assert.equal(m.novidade_da_semana.ativo,false);
+ v=(await call({action:'ver'})).body;assert.match(v.log.map(l=>l.text).join('|'),/R\$ 23,00 → R\$ 24,50/);
+});
+
+test('limite de 16 pratos, mover e remover',async()=>{
+ const {call,pub}=setup();await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ let v=(await call({action:'ver'})).body;
+ for(let i=v.menu.pratos.length;i<MAX_PRATOS;i++)assert.equal((await call({action:'salvar',id:'novo',nome:'Prato '+i,preco:10,peso_g:0,descricao:''})).status,200);
+ assert.equal((await call({action:'salvar',id:'novo',nome:'Demais',preco:10})).status,400);
+ v=(await call({action:'ver'})).body;const a=v.menu.pratos[0],b=v.menu.pratos[1];
+ await call({action:'mover',id:b.id,dir:-1});let m=await pub();assert.equal(m.pratos[0].nome,b.nome);
+ await call({action:'remover',id:a.id});m=await pub();assert.equal(m.pratos.length,MAX_PRATOS-1);assert.ok(!m.pratos.some(p=>p.nome===a.nome));
+});
+
+test('equipe só liga e desliga; foto enviada é servida',async()=>{
+ const {call,app}=setup();await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ await call({action:'add-user',email:'cozinha@x.com',password:'senha-cozinha1'});
+ assert.equal((await call({action:'login',email:'cozinha@x.com',password:'senha-cozinha1'},'eq')).status,200);
+ let v=(await call({action:'ver'},'eq')).body;const p=v.menu.pratos[0];assert.equal(v.users.length,0);
+ assert.equal((await call({action:'disp',id:p.id,valor:false},'eq')).status,200);
+ assert.equal((await call({action:'salvar',id:p.id,nome:'X',preco:1},'eq')).status,403);
+ assert.equal((await call({action:'login',email:'cozinha@x.com',password:'errada-errada'},'z')).status,401);
+ const png='data:image/png;base64,'+Buffer.from('fake-image').toString('base64');
+ v=(await call({action:'foto',id:p.id,data:png})).body;const url=v.menu.pratos[0].foto;assert.match(url,/^\/api\/cardapio\/foto\/f[a-f0-9]{10}$/);
+ const r=await app.handle(new Request(O+url));assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/png');
+});
+
+test('POST de outra origem é recusado',async()=>{const {app}=setup();const r=await app.handle(new Request(O+'/api/cardapio',{method:'POST',headers:{'content-type':'application/json',origin:'https://mal.example'},body:'{"action":"status"}'}));assert.equal(r.status,403);});

@@ -1,0 +1,94 @@
+// Painel do Cardápio Santíssima (/admin)
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
+let V=null,aberto=null,recuperar=false;
+
+async function api(action,data={}){
+ const r=await fetch('/api/cardapio',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...data}),credentials:'same-origin'});
+ const j=await r.json().catch(()=>({error:'Erro de conexão.'}));
+ if(!r.ok){if(r.status===401&&action!=='login'){mostra('login')}throw new Error(j.error||'Erro.')}
+ return j;
+}
+function aviso(t,tipo='err'){const m=$('msg');m.textContent=t;m.className='msg '+tipo;m.hidden=!t;if(t&&tipo==='ok')setTimeout(()=>{if(m.textContent===t)m.hidden=true},2500);if(t)window.scrollTo({top:0,behavior:'smooth'})}
+function mostra(v){['vLogin','vSetup','vPainel'].forEach(x=>$(x).hidden=x!=='v'+v[0].toUpperCase()+v.slice(1));const p=v==='painel';$('sair').hidden=!p;$('ver').hidden=!p}
+
+async function inicio(){
+ try{const s=await api('status');if(!s.ativado){recuperar=false;setupTexto();return mostra('setup')}if(!s.logado)return mostra('login');await carrega()}catch(e){aviso(e.message)}
+}
+function setupTexto(){$('stTit').textContent=recuperar?'Trocar senha do admin':'Ativar o painel';$('stTxt').textContent=recuperar?'Use a chave de recuperação (o mesmo SETUP_TOKEN da Netlify) e crie uma nova senha.':'Primeiro acesso. Use a chave de ativação (SETUP_TOKEN) configurada na Netlify e crie a senha do admin.';$('stVoltar').hidden=!recuperar}
+async function carrega(){V=await api('ver');mostra('painel');desenha()}
+
+function linha(p){
+ const adm=V.user.role==='admin',nv=p.id==='novidade';
+ const foto=p.foto?`<img src="${esc(p.foto)}" alt="">`:'<div class="nofoto"></div>';
+ const estado=p.tem?'':(p.voltaAmanha?'<span class="tag">volta amanhã</span>':'');
+ const tog=`<button class="tog ${p.tem?'on':'off'}" data-t="${p.id}">${p.tem?'Tem':'Não tem'}</button>`;
+ return`<div class="item${p.tem?'':' off'}">${foto}<div>
+ ${nv?`<span class="badge">NOVIDADE DA SEMANA · ${p.ativo?'ligada':'desligada'}</span>`:''}
+ <div class="row"><div class="grow"><div class="nm">${esc(p.nome||'(sem nome)')}${estado}</div><div class="pr">${brl(p.preco)}${p.peso_g?' · '+p.peso_g+' g':''}</div></div>${tog}</div>
+ <div class="acts">${p.tem?`<button class="btn sm sec" data-h="${p.id}">Acabou hoje</button>`:''}
+ ${adm?`<button class="btn sm sec" data-e="${p.id}">Editar</button>`:''}
+ ${adm&&nv?`<button class="btn sm sec" data-nv="${p.ativo?0:1}">${p.ativo?'Desligar novidade':'Ligar novidade'}</button>`:''}
+ ${adm&&!nv?`<button class="btn sm sec" data-u="${p.id}" aria-label="Subir">↑</button><button class="btn sm sec" data-d="${p.id}" aria-label="Descer">↓</button>`:''}</div>
+ </div>${aberto===p.id?form(p):''}</div>`;
+}
+function form(p){
+ const nv=p.id==='novidade';
+ return`<form class="edit" data-f="${p.id}">
+ <label>Nome</label><input name="nome" value="${esc(p.nome)}" maxlength="60" required>
+ <div class="row"><div class="grow"><label>Preço (R$)</label><input name="preco" inputmode="decimal" value="${p.preco?String(p.preco).replace('.',','):''}" required></div>
+ <div class="grow"><label>Peso em gramas (0 = não mostra)</label><input name="peso_g" inputmode="numeric" value="${p.peso_g||0}"></div></div>
+ <label>Descrição</label><textarea name="descricao" maxlength="240">${esc(p.descricao)}</textarea>
+ ${p.id!=='novo'?`<label>Foto (tira do celular ou escolhe da galeria)</label><input type="file" name="foto" accept="image/*">`:'<p class="hint">Depois de salvar, clique em Editar para pôr a foto.</p>'}
+ <p class="row"><button class="btn">Salvar</button><button type="button" class="btn sec" data-x="1">Cancelar</button>
+ ${p.id!=='novo'&&!nv?`<button type="button" class="btn sm ghost" data-r="${p.id}" style="margin-left:auto">Remover prato</button>`:''}</p>
+ ${nv?'<p class="hint">A novidade aparece em primeiro no cardápio quando está ligada, com nome e preço.</p>':''}
+ </form>`;
+}
+function desenha(){
+ const m=V.menu,adm=V.user.role==='admin';
+ $('lista').innerHTML=linha(m.novidade)+m.pratos.map(linha).join('')+(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'');
+ $('addWrap').hidden=!adm;$('add').disabled=m.pratos.length>=V.max;$('cont').textContent=`${m.pratos.length} de ${V.max} pratos`;
+ $('bUsers').hidden=!adm;
+ $('users').innerHTML=V.users.map(u=>`<div class="row" style="padding:4px 0"><span class="grow">${esc(u.email)} · ${u.role==='admin'?'admin':'equipe'}</span>${u.role==='admin'?'':`<button class="btn sm ghost" data-du="${u.id}">Remover</button>`}</div>`).join('');
+ $('log').innerHTML=V.log.map(l=>`<div>${new Date(l.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(l.text)}${l.quem?' · '+esc(l.quem):''}</div>`).join('')||'<div>Sem alterações ainda.</div>';
+}
+const acha=pid=>pid==='novidade'?V.menu.novidade:V.menu.pratos.find(x=>x.id===pid);
+async function faz(action,data,okMsg){try{V=await api(action,data);desenha();if(okMsg)aviso(okMsg,'ok')}catch(e){aviso(e.message)}}
+
+// Reduz a foto no celular: recorte 4:3, 720 x 540, WEBP (ou JPEG se o navegador não gerar WEBP).
+function reduz(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const W=720,H=540,r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#f5e1d2';x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(img.src);
+ let d=c.toDataURL('image/webp',0.82);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.85);ok(d)};img.onerror=()=>no(new Error('Não consegui abrir essa foto.'));img.src=URL.createObjectURL(file)})}
+
+document.addEventListener('click',async ev=>{
+ const t=ev.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(t.id==='aRec'){ev.preventDefault();recuperar=true;setupTexto();return mostra('setup')}
+ if(t.id==='stVoltar'){recuperar=false;return mostra('login')}
+ if(t.id==='sair'){try{await api('logout')}catch{}V=null;return mostra('login')}
+ if(t.id==='tudo')return faz('tudo-disp',{},'Tudo disponível.');
+ if(t.id==='add'){aberto='novo';return desenha()}
+ if(d.t){const p=acha(d.t);return faz('disp',{id:d.t,valor:!p.tem},p.tem?p.nome+': não tem.':p.nome+': tem.')}
+ if(d.h){const p=acha(d.h);return faz('disp',{id:d.h,valor:'hoje'},p.nome+': acabou hoje, volta amanhã.')}
+ if(d.e){aberto=aberto===d.e?null:d.e;return desenha()}
+ if(d.x){aberto=null;return desenha()}
+ if(d.nv)return faz('novidade-ativa',{ativo:d.nv==='1'},d.nv==='1'?'Novidade ligada.':'Novidade desligada.');
+ if(d.u)return faz('mover',{id:d.u,dir:-1});
+ if(d.d)return faz('mover',{id:d.d,dir:1});
+ if(d.r){const p=acha(d.r);if(confirm('Remover "'+p.nome+'" do cardápio?')){aberto=null;return faz('remover',{id:d.r},'Prato removido.')}return}
+ if(d.du){if(confirm('Remover este acesso?'))return faz('del-user',{id:d.du},'Acesso removido.')}
+});
+document.addEventListener('submit',async ev=>{
+ const f=ev.target;ev.preventDefault();aviso('');
+ try{
+  if(f.id==='fLogin'){await api('login',{email:$('le').value,password:$('lp').value});$('lp').value='';return carrega()}
+  if(f.id==='fSetup'){await api(recuperar?'recover-admin':'setup',{setupToken:$('sk').value,password:$('sp').value});$('sk').value=$('sp').value='';if(recuperar){recuperar=false;aviso('Senha trocada. Entre com a nova senha.','ok');return mostra('login')}return carrega()}
+  if(f.id==='fUser'){V=await api('add-user',{email:$('ue').value,password:$('up').value});$('ue').value=$('up').value='';desenha();return aviso('Acesso criado.','ok')}
+  if(f.dataset.f){const pid=f.dataset.f,fd=new FormData(f);const btn=f.querySelector('button');btn.disabled=true;btn.textContent='Salvando…';
+   try{V=await api('salvar',{id:pid,nome:fd.get('nome'),preco:fd.get('preco'),peso_g:fd.get('peso_g')||0,descricao:fd.get('descricao')});
+    const file=f.querySelector('input[type=file]')?.files?.[0];if(file){btn.textContent='Enviando foto…';V=await api('foto',{id:pid,data:await reduz(file)})}
+    aberto=null;desenha();aviso('Salvo. Já está no cardápio.','ok')}finally{btn.disabled=false;btn.textContent='Salvar'}}
+ }catch(e){aviso(e.message)}
+});
+inicio();

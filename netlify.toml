@@ -1,7 +1,49 @@
-# Site estático: sem build. Publica a raiz.
+# Cardápio estático + painel /admin (Netlify Functions + Blobs).
 [build]
   publish = "."
   command = ""
+  functions = "netlify/functions"
+[build.environment]
+  NODE_VERSION = "22"
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_EMAIL,NODE_VERSION,APP_ORIGIN"
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/cardapio"
+  to = "/.netlify/functions/cardapio"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/api/cardapio/*"
+  to = "/.netlify/functions/cardapio"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+# Arquivos internos não ficam visíveis no site
+[[redirects]]
+  from = "/lib/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tests/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/package.json"
+  to = "/404"
+  status = 404
+  force = true
 
 [[headers]]
   for = "/*"
@@ -14,3 +56,11 @@
   for = "/pratos.json"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Cache-Control = "no-cache"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"

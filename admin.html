@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do Cardápio · Santíssima</title>
+<link rel="icon" href="logo.webp">
+<style>
+:root{--red:#b3201f;--red2:#8e1716;--ok:#1f7a3a;--gray:#9a9a9a;--ink:#2b1d16;--mute:#7a6a60;--bg:#f5e1d2;--card:#fff;--line:#ead6c6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--red);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:36px;height:36px;border-radius:50%;background:#fff}header h1{font-size:17px;margin:0;flex:1}
+header button{background:transparent;color:#fff;border:1px solid #fff8;border-radius:8px;padding:6px 10px;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
+h2{font-size:16px;margin:0 0 10px}label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+textarea{min-height:64px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:600;font-size:15px;cursor:pointer;background:var(--red);color:#fff}
+.btn.sec{background:#efe3da;color:var(--ink)}.btn.sm{padding:7px 10px;font-size:13px}.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.item{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item img,.item .nofoto{width:72px;height:54px;object-fit:cover;border-radius:8px;background:#eee}
+.item.off img{filter:grayscale(1);opacity:.6}
+.nm{font-weight:700}.pr{color:var(--mute);font-size:14px}.tag{font-size:12px;background:#fff3c4;border-radius:6px;padding:2px 6px;margin-left:4px}
+.tog{min-width:120px;border:0;border-radius:999px;padding:10px 14px;font-weight:700;color:#fff;font-size:14px;cursor:pointer}
+.tog.on{background:var(--red)}.tog.off{background:var(--gray)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.msg{padding:10px;border-radius:10px;margin-bottom:12px;font-size:14px}.msg.err{background:#fde2e1;color:#8a1513}.msg.ok{background:#e1f4e6;color:#1f5c2f}
+.edit{background:#fbf5f0;border-radius:10px;padding:10px;margin-top:8px;grid-column:1/-1}
+.log{font-size:13px;color:var(--mute);max-height:260px;overflow:auto}.log div{padding:4px 0;border-top:1px dashed var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-bottom:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="logo.webp" alt=""><h1>Painel do Cardápio</h1><a id="ver" class="btn sm sec" href="/" target="_blank" rel="noopener" hidden>Ver cardápio</a><button id="sair" hidden>Sair</button></header>
+<main>
+<div id="msg" class="msg" hidden></div>
+
+<section id="vLogin" class="box" hidden>
+ <h2>Entrar</h2>
+ <form id="fLogin"><label for="le">E-mail</label><input id="le" type="email" autocomplete="username" required>
+ <label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password" required>
+ <p><button class="btn">Entrar</button></p></form>
+ <p class="hint"><a href="#" id="aRec">Esqueci a senha do admin</a></p>
+</section>
+
+<section id="vSetup" class="box" hidden>
+ <h2 id="stTit">Ativar o painel</h2>
+ <p class="hint" id="stTxt">Primeiro acesso. Use a chave de ativação (SETUP_TOKEN) configurada na Netlify e crie a senha do admin.</p>
+ <form id="fSetup"><label for="sk">Chave de ativação</label><input id="sk" type="password" autocomplete="off" required>
+ <label for="sp">Nova senha do admin (mínimo 10 caracteres)</label><input id="sp" type="password" autocomplete="new-password" minlength="10" required>
+ <p class="row"><button class="btn">Salvar</button><button type="button" class="btn sec" id="stVoltar" hidden>Voltar</button></p></form>
+</section>
+
+<section id="vPainel" hidden>
+ <div class="box">
+  <div class="row"><h2 class="grow" style="margin:0">Hoje tem?</h2><button class="btn sm sec" id="tudo">Tudo disponível</button></div>
+  <p class="hint">Vermelho = tem (aparece "Quero"). Cinza = não tem ("Indisponível hoje"). "Acabou hoje" volta sozinho amanhã. Muda no cardápio na hora.</p>
+  <div id="lista"></div>
+  <p id="addWrap" hidden><button class="btn ghost" id="add">+ Novo prato</button> <span class="hint" id="cont"></span></p>
+ </div>
+ <div class="box" id="bUsers" hidden>
+  <h2>Acessos</h2>
+  <p class="hint">A equipe só liga e desliga pratos. Preço, texto e foto só o admin muda.</p>
+  <div id="users"></div>
+  <form id="fUser" class="row" style="margin-top:8px"><input id="ue" class="grow" type="email" placeholder="e-mail da equipe" required><input id="up" class="grow" type="password" placeholder="senha (mín. 10)" minlength="10" autocomplete="new-password" required><button class="btn sm">Criar acesso</button></form>
+ </div>
+ <div class="box"><h2>Histórico</h2><div id="log" class="log"></div></div>
+</section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
