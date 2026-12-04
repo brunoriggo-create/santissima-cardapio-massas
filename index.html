@@ -80,7 +80,7 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 <div id="ruaf"><label>Bairro *<input id="fb" autocomplete="address-level3" maxlength="60" placeholder="Ex.: Pituba"></label>
 <label>Rua e número *<input id="fr" autocomplete="street-address" maxlength="120" placeholder="Ex.: Rua Ceará, 120"></label>
 <label>Complemento e ponto de referência (opcional)<input id="fc" maxlength="120" placeholder="Apto, bloco, portaria, referência"></label></div>
-<p class="pgt">Forma de pagamento *</p><div class="pg" role="radiogroup"><label><input type="radio" name="pg" value="pix" checked> Pix</label><label><input type="radio" name="pg" value="cc"> Cartão de crédito</label></div><p class="frt" id="ccx" hidden>Enviamos pelo WhatsApp um link seguro para pagar no cartão<span id="ccf">, com o total e o frete</span>. Não precisa ter conta em nenhum app.</p><div class="pxk" id="pxk"><span>Pix (chave telefone): <b>(71) 98156-8965</b></span><button type="button" id="pxc">Copiar chave</button></div><p class="frt" id="frt">Sujeito a cobrança de frete.</p></section>
+<p class="pgt">Forma de pagamento *</p><div class="pg" role="radiogroup"><label><input type="radio" name="pg" value="pix" checked> Pix</label><label><input type="radio" name="pg" value="cc"> Cartão de crédito</label></div><p class="frt" id="ccx" hidden>Enviamos pelo WhatsApp um link seguro para pagar no cartão, com o total<span id="ccf"> e o frete, se aplicável</span>.</p><div class="pxk" id="pxk"><span>Pix (chave telefone): <b>(71) 98156-8965</b></span><button type="button" id="pxc">Copiar chave</button></div><p class="frt" id="frt">Sujeito a cobrança de frete.</p></section>
 <p style="color:var(--mute);font-size:13px;margin:16px 0 0">Fotos ilustrativas do prato. Se algum prato estiver em falta, avisamos na conversa.</p>
 </div>
 
@@ -126,9 +126,9 @@ let ckv=null;try{ckv=localStorage.getItem(CK)}catch(e){}
 if(ckv==='sim')gaLoad();else if(ckv!=='nao')$('ck').hidden=false;
 const ckSet=v=>{try{localStorage.setItem(CK,v)}catch(e){}$('ck').hidden=true;if(v==='sim')gaLoad()};
 $('cko').addEventListener('click',()=>ckSet('sim'));$('ckn').addEventListener('click',()=>ckSet('nao'));
-$('fk').addEventListener('change',e=>{document.getElementById('frt').hidden=e.target.checked;document.getElementById('ccf').hidden=e.target.checked;document.querySelectorAll('.ent input.err').forEach(x=>x.classList.remove('err'));$('cdf').hidden=!e.target.checked;$('ruaf').hidden=e.target.checked;render()});
+$('fk').addEventListener('change',e=>{document.getElementById('frt').hidden=e.target.checked||document.querySelector('input[name=pg]:checked').value==='cc';document.getElementById('ccf').hidden=e.target.checked;document.querySelectorAll('.ent input.err').forEach(x=>x.classList.remove('err'));$('cdf').hidden=!e.target.checked;$('ruaf').hidden=e.target.checked;render()});
 $('pxc').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('71981568965');e.target.textContent='Chave copiada'}catch(err){e.target.textContent='71981568965'}setTimeout(()=>e.target.textContent='Copiar chave',2500)});
-document.querySelectorAll('input[name=pg]').forEach(r=>r.addEventListener('change',()=>{const cc=document.querySelector('input[name=pg]:checked').value==='cc';document.getElementById('pxk').hidden=cc;document.getElementById('ccx').hidden=!cc;render()}));
+document.querySelectorAll('input[name=pg]').forEach(r=>r.addEventListener('change',()=>{const cc=document.querySelector('input[name=pg]:checked').value==='cc';document.getElementById('pxk').hidden=cc;document.getElementById('ccx').hidden=!cc;document.getElementById('frt').hidden=cc||document.getElementById('fk').checked;render()}));
 ['fn','fr','fb','fc','fq','fa'].forEach(id=>$(id).addEventListener('input',e=>{e.target.classList.remove('err');render()}));
 let tt;function toast(){const t=$('toast');t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 $('cta').addEventListener('click',e=>{
