@@ -18,7 +18,7 @@ O painel é quem manda no cardápio. Tudo o que muda lá aparece na hora no card
 - botão **Tem / Não tem** (vermelho / cinza) e **Acabou hoje** (volta sozinho no dia seguinte);
 - editar nome, preço, peso, descrição e foto (a foto é reduzida no celular antes de subir);
 - ligar e desligar a **Novidade da Semana**, que sempre aparece em primeiro;
-- novo prato (até 16), subir e descer na lista, remover;
+- novo prato (até 24, incluindo bebidas), subir e descer na lista, remover;
 - acessos de **equipe**, que só ligam e desligam pratos;
 - histórico de quem mudou o quê.
 
