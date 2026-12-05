@@ -102,7 +102,7 @@ function pedDesenha(){const l=pedFiltro(),tot=l.reduce((s,p)=>s+p.total,0);
  $('pRes').textContent=l.length?`${l.length} pedido(s) · ${brl(tot)} em pratos · ${l.filter(p=>p.fid).length} pediram para usar a Fidelidade`:'Nenhum pedido no período.';
  $('peds').innerHTML=l.slice(0,300).map(p=>`<div style="padding:8px 0;border-bottom:1px solid #0001"><div class="row"><b class="grow">${new Date(p.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(p.nome)} · ${esc(p.fone)}</b><b>${brl(p.total)}</b><button class="btn sm ghost" data-dp="${p.id}">Apagar</button></div>
  <div>${p.itens.map(i=>`${i.qtd}x ${esc(i.nome)}`).join(', ')}</div>
- <div class="hint">${p.cond?'Condomínio: '+esc(p.condominio)+' – '+esc(p.apto):esc(p.rua)+' – '+esc(p.bairro)+(p.compl?' · '+esc(p.compl):'')} · ${p.pg==='cartao'?'Cartão':'Pix'}${p.fid?' · <b>quer usar a Fidelidade</b>':''}</div></div>`).join('');}
+ <div class="hint">${p.cond?'Condomínio: '+esc(p.condominio)+' – '+esc(p.apto):esc(p.rua)+' – '+esc(p.bairro)+(p.compl?' · '+esc(p.compl):'')} · ${p.pg==='cartao'?'Cartão':'Pix'}${p.fid?' · <b>quer usar a Fidelidade</b>'+(p.fidDesc?` (saldo ${brl(p.fidDesc)} descontado no site · a pagar ${brl(p.total-p.fidDesc)})`:''):''}</div></div>`).join('');}
 async function pedCarrega(){try{PED=(await api('pedidos')).pedidos||[];pedDesenha()}catch(e){aviso(e.message)}}
 let pedOk=false;
 $('pAtu').addEventListener('click',pedCarrega);$('pDe').addEventListener('change',pedDesenha);$('pAte').addEventListener('change',pedDesenha);
@@ -110,5 +110,5 @@ $('peds').addEventListener('click',async e=>{const b=e.target.closest('[data-dp]
  try{await api('del-pedido',{id:b.dataset.dp});PED=PED.filter(p=>p.id!==b.dataset.dp);pedDesenha()}catch(err){aviso(err.message)}});
 $('pCsv').addEventListener('click',()=>{const l=pedFiltro();if(!l.length)return aviso('Nenhum pedido no período.');
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=[['Data','Pedido','Nome','Telefone','Valor'].join(';'),...l.map(p=>{const d=dDia(p.at).split('-');return[`${d[2]}/${d[1]}/${d[0]}`,p.id,q(p.nome),p.fone,p.total.toFixed(2).replace('.',',')].join(';')})];
+ const rows=[['Data','Pedido','Nome','Telefone','Valor'].join(';'),...l.map(p=>{const d=dDia(p.at).split('-');return[`${d[2]}/${d[1]}/${d[0]}`,p.id,q(p.nome),p.fone,(p.total-(p.fidDesc||0)).toFixed(2).replace('.',',')].join(';')})];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download=`pedidos-cardapio-${$('pDe').value||'inicio'}-a-${$('pAte').value||'hoje'}.csv`;document.body.appendChild(a);a.click();a.remove()});
