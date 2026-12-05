@@ -49,3 +49,20 @@ test('equipe só liga e desliga; foto enviada é servida',async()=>{
 });
 
 test('POST de outra origem é recusado',async()=>{const {app}=setup();const r=await app.handle(new Request(O+'/api/cardapio',{method:'POST',headers:{'content-type':'application/json',origin:'https://mal.example'},body:'{"action":"status"}'}));assert.equal(r.status,403);});
+
+test('pedido do cardápio fica guardado e só o admin vê', async()=>{
+ const {createApp}=await import('../lib/cardapio.mjs');
+ class M{m=new Map();n=0;async get(k){return structuredClone(this.m.get(k)?.data??null)}async getWithMetadata(k){return structuredClone(this.m.get(k)||null)}async setJSON(k,d,o={}){const old=this.m.get(k);if(o.onlyIfNew&&old||o.onlyIfMatch&&old?.etag!==o.onlyIfMatch)return{modified:false};const etag=String(++this.n);this.m.set(k,{data:structuredClone(d),etag});return{modified:true,etag}}async delete(k){this.m.delete(k)}}
+ const app=createApp({store:new M(),env:{},seed:async()=>({novidade_da_semana:{ativo:false},pratos:[{nome:'Lasanha',preco:29,peso_g:500,descricao:'x',foto:''}]})});const O='https://c.test';
+ const call=async b=>{const r=await app.handle(new Request(O+'/api/cardapio',{method:'POST',headers:{'content-type':'application/json',origin:O},body:JSON.stringify(b)}));return{status:r.status,body:await r.json()}};
+ let r=await call({action:'pedido',nome:'Ana',fone:'71 99999-0000',itens:[{nome:'Lasanha',qtd:2},{nome:'Falso',qtd:1}],fid:true});assert.equal(r.status,200);
+ r=await call({action:'pedido',nome:'Ana',fone:'123',itens:[{nome:'Lasanha',qtd:1}]});assert.equal(r.status,400);
+ r=await call({action:'pedidos'});assert.equal(r.status,401);
+});
+
+test('admin lista e apaga pedidos; preço vem do cardápio',async()=>{const {call}=setup();
+ assert.equal((await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'})).status,200);
+ const nome=seed.pratos[0].nome,preco=seed.pratos[0].preco;
+ assert.equal((await call({action:'pedido',nome:'Bia',fone:'5571988887777',itens:[{nome,qtd:3}],cond:true,condominio:'Jardim',apto:'B 301',pg:'cc'},'cli')).status,200);
+ const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l.length,1);assert.equal(l[0].total,preco*3);assert.equal(l[0].fone,'71988887777');assert.equal(l[0].pg,'cartao');
+ assert.equal((await call({action:'del-pedido',id:l[0].id})).status,200);assert.equal((await call({action:'pedidos'})).body.pedidos.length,0);});

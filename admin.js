@@ -50,7 +50,7 @@ function desenha(){
  const m=V.menu,adm=V.user.role==='admin';
  $('lista').innerHTML=linha(m.novidade)+m.pratos.map(linha).join('')+(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'');
  $('addWrap').hidden=!adm;$('add').disabled=m.pratos.length>=V.max;$('cont').textContent=`${m.pratos.length} de ${V.max} pratos`;
- $('bUsers').hidden=!adm;
+ $('bUsers').hidden=!adm;$('bPed').hidden=!adm;if(adm&&!pedOk){pedOk=true;pedCarrega()}
  $('users').innerHTML=V.users.map(u=>`<div class="row" style="padding:4px 0"><span class="grow">${esc(u.email)} · ${u.role==='admin'?'admin':'equipe'}</span>${u.role==='admin'?'':`<button class="btn sm ghost" data-du="${u.id}">Remover</button>`}</div>`).join('');
  $('log').innerHTML=V.log.map(l=>`<div>${new Date(l.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(l.text)}${l.quem?' · '+esc(l.quem):''}</div>`).join('')||'<div>Sem alterações ainda.</div>';
 }
@@ -92,3 +92,22 @@ document.addEventListener('submit',async ev=>{
  }catch(e){aviso(e.message)}
 });
 inicio();
+
+// ---------- Pedidos do cardápio (só admin) ----------
+let PED=[];
+const dDia=iso=>new Date(new Date(iso).getTime()-3*3600e3).toISOString().slice(0,10);
+function pedFiltro(){const de=$('pDe').value,ate=$('pAte').value;return PED.filter(p=>{const d=dDia(p.at);return(!de||d>=de)&&(!ate||d<=ate)})}
+function pedDesenha(){const l=pedFiltro(),tot=l.reduce((s,p)=>s+p.total,0);
+ $('pRes').textContent=l.length?`${l.length} pedido(s) · ${brl(tot)} em pratos · ${l.filter(p=>p.fid).length} pediram para usar a Fidelidade`:'Nenhum pedido no período.';
+ $('peds').innerHTML=l.slice(0,300).map(p=>`<div style="padding:8px 0;border-bottom:1px solid #0001"><div class="row"><b class="grow">${new Date(p.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(p.nome)} · ${esc(p.fone)}</b><b>${brl(p.total)}</b><button class="btn sm ghost" data-dp="${p.id}">Apagar</button></div>
+ <div>${p.itens.map(i=>`${i.qtd}x ${esc(i.nome)}`).join(', ')}</div>
+ <div class="hint">${p.cond?'Condomínio: '+esc(p.condominio)+' – '+esc(p.apto):esc(p.rua)+' – '+esc(p.bairro)+(p.compl?' · '+esc(p.compl):'')} · ${p.pg==='cartao'?'Cartão':'Pix'}${p.fid?' · <b>quer usar a Fidelidade</b>':''}</div></div>`).join('');}
+async function pedCarrega(){try{PED=(await api('pedidos')).pedidos||[];pedDesenha()}catch(e){aviso(e.message)}}
+let pedOk=false;
+$('pAtu').addEventListener('click',pedCarrega);$('pDe').addEventListener('change',pedDesenha);$('pAte').addEventListener('change',pedDesenha);
+$('peds').addEventListener('click',async e=>{const b=e.target.closest('[data-dp]');if(!b)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='Apagar'},4000);return}
+ try{await api('del-pedido',{id:b.dataset.dp});PED=PED.filter(p=>p.id!==b.dataset.dp);pedDesenha()}catch(err){aviso(err.message)}});
+$('pCsv').addEventListener('click',()=>{const l=pedFiltro();if(!l.length)return aviso('Nenhum pedido no período.');
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['Data','Pedido','Nome','Telefone','Valor'].join(';'),...l.map(p=>{const d=dDia(p.at).split('-');return[`${d[2]}/${d[1]}/${d[0]}`,p.id,q(p.nome),p.fone,p.total.toFixed(2).replace('.',',')].join(';')})];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download=`pedidos-cardapio-${$('pDe').value||'inicio'}-a-${$('pAte').value||'hoje'}.csv`;document.body.appendChild(a);a.click();a.remove()});

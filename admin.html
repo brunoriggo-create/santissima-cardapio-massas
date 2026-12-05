@@ -64,6 +64,13 @@ textarea{min-height:64px}
   <div id="lista"></div>
   <p id="addWrap" hidden><button class="btn ghost" id="add">+ Novo prato</button> <span class="hint" id="cont"></span></p>
  </div>
+ <div class="box" id="bPed" hidden>
+  <div class="row"><h2 class="grow" style="margin:0">Pedidos do cardápio</h2><button class="btn sm sec" id="pAtu">Atualizar</button></div>
+  <p class="hint">Pedidos enviados pelo cardápio para o WhatsApp. O valor é só dos pratos, sem frete. Confira na conversa se o pedido foi confirmado e pago.</p>
+  <div class="row"><label>De <input type="date" id="pDe"></label><label>Até <input type="date" id="pAte"></label><button class="btn sm" id="pCsv">Baixar CSV para a Fidelidade</button></div>
+  <p class="hint" id="pRes"></p>
+  <div id="peds" class="log"></div>
+ </div>
  <div class="box" id="bUsers" hidden>
   <h2>Acessos</h2>
   <p class="hint">A equipe só liga e desliga pratos. Preço, texto e foto só o admin muda.</p>

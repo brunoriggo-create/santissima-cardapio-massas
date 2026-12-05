@@ -73,8 +73,9 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 .ent .pix{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.ent .pix span{font-size:13px;font-weight:700;color:#1b1206;background:var(--gold);padding:4px 12px;border-radius:99px}
 @media(max-width:520px){.ent .g2{grid-template-columns:1fr}}
 </style>
-<section class="ent" id="ent"><h2>Entrega</h2><p class="sub">Preencha os campos com * para o pedido chegar completo no nosso WhatsApp. Nada fica salvo neste site.</p>
+<section class="ent" id="ent"><h2>Entrega</h2><p class="sub">Preencha os campos com * para o pedido chegar completo no nosso WhatsApp.</p>
 <label>Seu nome *<input id="fn" autocomplete="name" maxlength="60" placeholder="Como te chamamos?"></label>
+<label>Seu WhatsApp com DDD *<input id="fw" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(71) 99999-9999"></label>
 <label class="cdk"><input type="checkbox" id="fk"> Sou morador de condomínio parceiro</label>
 <div id="cdf" hidden><div class="g2"><label>Nome do condomínio *<input id="fq" maxlength="80" placeholder="Ex.: Condomínio Jardim"></label><label>Bloco e apartamento *<input id="fa" maxlength="40" placeholder="Ex.: Bloco B, apto 301"></label></div></div>
 <div id="ruaf"><label>Bairro *<input id="fb" autocomplete="address-level3" maxlength="60" placeholder="Ex.: Pituba"></label>
@@ -130,12 +131,13 @@ $('fk').addEventListener('change',e=>{document.getElementById('frt').hidden=e.ta
 $('pxc').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('71981568965');e.target.textContent='Chave copiada'}catch(err){e.target.textContent='71981568965'}setTimeout(()=>e.target.textContent='Copiar chave',2500)});
 document.querySelectorAll('input[name=pg]').forEach(r=>r.addEventListener('change',()=>{const cc=document.querySelector('input[name=pg]:checked').value==='cc';document.getElementById('pxk').hidden=cc;document.getElementById('ccx').hidden=!cc;document.getElementById('frt').hidden=document.getElementById('fk').checked;render()}));
 $('fu').addEventListener('change',e=>{document.getElementById('fux').hidden=!e.target.checked;render()});
-['fn','fr','fb','fc','fq','fa'].forEach(id=>$(id).addEventListener('input',e=>{e.target.classList.remove('err');render()}));
+['fn','fw','fr','fb','fc','fq','fa'].forEach(id=>$(id).addEventListener('input',e=>{e.target.classList.remove('err');render()}));
 let tt;function toast(){const t=$('toast');t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 $('cta').addEventListener('click',e=>{
   const n=Q.reduce((a,b)=>a+b,0);if(!n){e.preventDefault();toast();$('grid').scrollIntoView({behavior:'smooth'});return}
-  const miss=(cond()?['fn','fq','fa']:['fn','fr','fb']).filter(id=>!fv(id));
+  const wd=fv('fw').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');const miss=(cond()?['fn','fw','fq','fa']:['fn','fw','fr','fb']).filter(id=>id==='fw'?!/^\d{10,11}$/.test(wd):!fv(id));
   if(miss.length){e.preventDefault();miss.forEach(id=>$(id).classList.add('err'));$('ent').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$(miss[0]).focus({preventScroll:true}),350);return}
+  try{fetch('/api/cardapio',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({action:'pedido',nome:fv('fn'),fone:wd,cond:cond(),condominio:fv('fq'),apto:fv('fa'),bairro:fv('fb'),rua:fv('fr'),compl:fv('fc'),pg:document.querySelector('input[name=pg]:checked').value,fid:document.getElementById('fu').checked,itens:P.map((p,i)=>Q[i]?{nome:p.nome,qtd:Q[i]}:null).filter(Boolean)})}).catch(()=>{})}catch(err){}
   if(gaOn)gtag('event','pedido_whatsapp',{currency:'BRL',value:P.reduce((s,p,i)=>s+p.preco*Q[i],0),pratos:n,cardapio:'massas',bairro:cond()?'condominio':fv('fb').slice(0,40)});
 });
 fetch('/api/cardapio',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('pratos.json',{cache:'no-store'}).then(r=>r.json())).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
