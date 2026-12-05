@@ -25,8 +25,8 @@ function linha(p){
  const estado=p.tem?'':(p.voltaAmanha?'<span class="tag">volta amanhã</span>':'');
  const tog=`<button class="tog ${p.tem?'on':'off'}" data-t="${p.id}">${p.tem?'Tem':'Não tem'}</button>`;
  return`<div class="item${p.tem?'':' off'}">${foto}<div>
- ${nv?`<span class="badge">NOVIDADE DA SEMANA · ${p.ativo?'ligada':'desligada'}</span>`:''}
- <div class="row"><div class="grow"><div class="nm">${esc(p.nome||'(sem nome)')}${estado}</div><div class="pr">${brl(p.preco)}${p.peso_g?' · '+p.peso_g+' g':''}</div></div>${tog}</div>
+ ${nv?`<span class="badge">DESTAQUE DO TOPO: ${({novidade:'NOVIDADE DA SEMANA',oferta:'OFERTA',destaque:'DESTAQUE'})[p.selo||'novidade']} · ${p.ativo?'ligado':'desligado'}</span>`:''}
+ <div class="row"><div class="grow"><div class="nm">${esc(p.nome||'(sem nome)')}${estado}${!nv&&p.selo?` <span class="tag">${({novidade:'Novidade',oferta:'Oferta',destaque:'Destaque'})[p.selo]||''}</span>`:''}</div><div class="pr">${brl(p.preco)}${p.peso_g?' · '+p.peso_g+' g':''}</div></div>${tog}</div>
  <div class="acts">${p.tem?`<button class="btn sm sec" data-h="${p.id}">Acabou hoje</button>`:''}
  ${adm?`<button class="btn sm sec" data-e="${p.id}">Editar</button>`:''}
  ${adm&&nv?`<button class="btn sm sec" data-nv="${p.ativo?0:1}">${p.ativo?'Desligar destaque':'Ligar destaque'}</button>`:''}
