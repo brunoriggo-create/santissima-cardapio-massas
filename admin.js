@@ -29,7 +29,7 @@ function linha(p){
  <div class="row"><div class="grow"><div class="nm">${esc(p.nome||'(sem nome)')}${estado}</div><div class="pr">${brl(p.preco)}${p.peso_g?' · '+p.peso_g+' g':''}</div></div>${tog}</div>
  <div class="acts">${p.tem?`<button class="btn sm sec" data-h="${p.id}">Acabou hoje</button>`:''}
  ${adm?`<button class="btn sm sec" data-e="${p.id}">Editar</button>`:''}
- ${adm&&nv?`<button class="btn sm sec" data-nv="${p.ativo?0:1}">${p.ativo?'Desligar novidade':'Ligar novidade'}</button>`:''}
+ ${adm&&nv?`<button class="btn sm sec" data-nv="${p.ativo?0:1}">${p.ativo?'Desligar destaque':'Ligar destaque'}</button>`:''}
  ${adm&&!nv?`<button class="btn sm sec" data-u="${p.id}" aria-label="Subir">↑</button><button class="btn sm sec" data-d="${p.id}" aria-label="Descer">↓</button>`:''}</div>
  </div>${aberto===p.id?form(p):''}</div>`;
 }
@@ -39,11 +39,12 @@ function form(p){
  <label>Nome</label><input name="nome" value="${esc(p.nome)}" maxlength="60" required>
  <div class="row"><div class="grow"><label>Preço (R$)</label><input name="preco" inputmode="decimal" value="${p.preco?String(p.preco).replace('.',','):''}" required></div>
  <div class="grow"><label>Peso em gramas (0 = não mostra)</label><input name="peso_g" inputmode="numeric" value="${p.peso_g||0}"></div></div>
+ ${p.id!=='novo'?`<label>${nv?'Tipo do destaque (primeiro do cardápio)':'Selo no prato (opcional)'}</label><select name="selo">${(nv?[['novidade','Novidade da semana'],['oferta','Oferta'],['destaque','Destaque']]:[['','Sem selo'],['novidade','Novidade'],['oferta','Oferta'],['destaque','Destaque']]).map(([v,t])=>`<option value="${v}"${(p.selo||(nv?'novidade':''))===v?' selected':''}>${t}</option>`).join('')}</select>`:''}
  <label>Descrição</label><textarea name="descricao" maxlength="240">${esc(p.descricao)}</textarea>
  ${p.id!=='novo'?`<label>Foto (tira do celular ou escolhe da galeria)</label><input type="file" name="foto" accept="image/*">`:'<p class="hint">Depois de salvar, clique em Editar para pôr a foto.</p>'}
  <p class="row"><button class="btn">Salvar</button><button type="button" class="btn sec" data-x="1">Cancelar</button>
  ${p.id!=='novo'&&!nv?`<button type="button" class="btn sm ghost" data-r="${p.id}" style="margin-left:auto">Remover prato</button>`:''}</p>
- ${nv?'<p class="hint">A novidade aparece em primeiro no cardápio quando está ligada, com nome e preço.</p>':''}
+ ${nv?'<p class="hint">O destaque aparece em primeiro no cardápio quando está ligado, com o selo escolhido (Novidade da semana, Oferta ou Destaque).</p>':''}
  </form>`;
 }
 function desenha(){
@@ -73,7 +74,7 @@ document.addEventListener('click',async ev=>{
  if(d.h){const p=acha(d.h);return faz('disp',{id:d.h,valor:'hoje'},p.nome+': acabou hoje, volta amanhã.')}
  if(d.e){aberto=aberto===d.e?null:d.e;return desenha()}
  if(d.x){aberto=null;return desenha()}
- if(d.nv)return faz('novidade-ativa',{ativo:d.nv==='1'},d.nv==='1'?'Novidade ligada.':'Novidade desligada.');
+ if(d.nv)return faz('novidade-ativa',{ativo:d.nv==='1'},d.nv==='1'?'Destaque ligado.':'Destaque desligado.');
  if(d.u)return faz('mover',{id:d.u,dir:-1});
  if(d.d)return faz('mover',{id:d.d,dir:1});
  if(d.r){const p=acha(d.r);if(confirm('Remover "'+p.nome+'" do cardápio?')){aberto=null;return faz('remover',{id:d.r},'Prato removido.')}return}
@@ -86,7 +87,7 @@ document.addEventListener('submit',async ev=>{
   if(f.id==='fSetup'){await api(recuperar?'recover-admin':'setup',{setupToken:$('sk').value,password:$('sp').value});$('sk').value=$('sp').value='';if(recuperar){recuperar=false;aviso('Senha trocada. Entre com a nova senha.','ok');return mostra('login')}return carrega()}
   if(f.id==='fUser'){V=await api('add-user',{email:$('ue').value,password:$('up').value});$('ue').value=$('up').value='';desenha();return aviso('Acesso criado.','ok')}
   if(f.dataset.f){const pid=f.dataset.f,fd=new FormData(f);const btn=f.querySelector('button');btn.disabled=true;btn.textContent='Salvando…';
-   try{V=await api('salvar',{id:pid,nome:fd.get('nome'),preco:fd.get('preco'),peso_g:fd.get('peso_g')||0,descricao:fd.get('descricao')});
+   try{V=await api('salvar',{id:pid,nome:fd.get('nome'),preco:fd.get('preco'),peso_g:fd.get('peso_g')||0,descricao:fd.get('descricao'),...(fd.has('selo')?{selo:fd.get('selo')}:{})});
     const file=f.querySelector('input[type=file]')?.files?.[0];if(file){btn.textContent='Enviando foto…';V=await api('foto',{id:pid,data:await reduz(file)})}
     aberto=null;desenha();aviso('Salvo. Já está no cardápio.','ok')}finally{btn.disabled=false;btn.textContent='Salvar'}}
  }catch(e){aviso(e.message)}
