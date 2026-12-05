@@ -76,3 +76,18 @@ test('destaque do topo vira prato normal com selo, sem espaço duplicado',async(
  const n=seed.novidade_da_semana;if(n&&n.nome){assert.equal(m.pratos[0].nome,n.nome);assert.equal(m.pratos[0].selo,n.ativo?'novidade':'')}
  assert.equal(m.pratos.length,seed.pratos.length+(n&&n.nome&&n.preco>0?1:0));
 });
+
+test('confirmar pedido manda para a Fidelidade e marca como confirmado',async()=>{
+ const t0=Date.parse('2026-12-04T15:00:00Z');const store=new MemoryStore();
+ const app=createApp({store,env:{ADMIN_EMAIL:'adm@x.com',SETUP_TOKEN:'s'.repeat(40),FID_KEY:'k'.repeat(40)},now:()=>t0,seed:async()=>structuredClone(seed)});
+ const jar={};const call=async(body,who='adm')=>{const r=await app.handle(new Request(O+'/api/cardapio',{method:'POST',headers:{'content-type':'application/json',origin:O,...(jar[who]?{cookie:jar[who]}:{})},body:JSON.stringify(body)}));const c=r.headers.get('set-cookie');if(c)jar[who]=c.split(';')[0];return{status:r.status,body:await r.json()}};
+ await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ const nome=seed.pratos[0].nome,preco=seed.pratos[0].preco;
+ await call({action:'pedido',nome:'Ana',fone:'71981112222',itens:[{nome,qtd:2}],fid:true,fidDesc:12},'cli');
+ const id=(await call({action:'pedidos'})).body.pedidos[0].id;
+ let sent;const of=globalThis.fetch;globalThis.fetch=async(u,o)=>{sent={u,h:o.headers,b:JSON.parse(o.body)};return new Response(JSON.stringify({ok:true,st:'lancado',resgate:12}),{status:200})};
+ try{const r=await call({action:'confirmar-pedido',id});assert.equal(r.status,200);assert.equal(r.body.pedido.conf.st,'lancado');
+  assert.equal(sent.h['x-fid-key'],'k'.repeat(40));assert.equal(sent.b.valor,preco*2-12);assert.equal(sent.b.desconto,12);assert.equal(sent.b.ref,id);
+  const again=await call({action:'confirmar-pedido',id});assert.equal(again.body.pedido.conf.st,'lancado');
+ }finally{globalThis.fetch=of}
+});
