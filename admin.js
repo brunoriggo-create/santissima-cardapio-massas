@@ -49,7 +49,7 @@ function form(p){
 }
 function desenha(){
  const m=V.menu,adm=V.user.role==='admin';
- $('lista').innerHTML=linha(m.novidade)+m.pratos.map(linha).join('')+(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'');
+ $('lista').innerHTML=(m.semSlot?'':linha(m.novidade))+m.pratos.map(linha).join('')+(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'');
  $('addWrap').hidden=!adm;$('add').disabled=m.pratos.length>=V.max;$('cont').textContent=`${m.pratos.length} de ${V.max} pratos`;
  $('bUsers').hidden=!adm;$('bPed').hidden=!adm;if(adm&&!pedOk){pedOk=true;pedCarrega()}
  $('users').innerHTML=V.users.map(u=>`<div class="row" style="padding:4px 0"><span class="grow">${esc(u.email)} · ${u.role==='admin'?'admin':'equipe'}</span>${u.role==='admin'?'':`<button class="btn sm ghost" data-du="${u.id}">Remover</button>`}</div>`).join('');

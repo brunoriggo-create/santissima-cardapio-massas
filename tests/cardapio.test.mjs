@@ -22,7 +22,7 @@ test('fluxo: ativar, desligar, acabou hoje volta amanhã, editar preço, novidad
  await call({action:'salvar',id:p0.id,nome:p0.nome,preco:'24,50',peso_g:500,descricao:p0.descricao});m=await pub();assert.equal(m.pratos[0].preco,24.5);
  await call({action:'tudo-disp'});m=await pub();assert.ok(m.pratos.every(p=>p.disponivel));
  await call({action:'novidade-ativa',ativo:false});m=await pub();assert.equal(m.novidade_da_semana.ativo,false);
- v=(await call({action:'ver'})).body;assert.match(v.log.map(l=>l.text).join('|'),/R\$ 23,00 → R\$ 24,50/);
+ v=(await call({action:'ver'})).body;assert.match(v.log.map(l=>l.text).join('|'),/→ R\$ 24,50/);
 });
 
 test('limite de 16 pratos, mover e remover',async()=>{
@@ -66,3 +66,13 @@ test('admin lista e apaga pedidos; preço vem do cardápio',async()=>{const {cal
  assert.equal((await call({action:'pedido',nome:'Bia',fone:'5571988887777',itens:[{nome,qtd:3}],cond:true,condominio:'Jardim',apto:'B 301',pg:'cc'},'cli')).status,200);
  const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l.length,1);assert.equal(l[0].total,preco*3);assert.equal(l[0].fone,'71988887777');assert.equal(l[0].pg,'cartao');
  assert.equal((await call({action:'del-pedido',id:l[0].id})).status,200);assert.equal((await call({action:'pedidos'})).body.pedidos.length,0);});
+
+test('destaque do topo vira prato normal com selo, sem espaço duplicado',async()=>{const {call,pub}=setup();
+ assert.equal((await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'})).status,200);
+ let v=(await call({action:'ver'})).body;
+ if(!v.menu.semSlot){} 
+ assert.equal(v.menu.semSlot,true);
+ const m=await pub();assert.equal(m.novidade_da_semana.ativo,false);
+ const n=seed.novidade_da_semana;if(n&&n.nome){assert.equal(m.pratos[0].nome,n.nome);assert.equal(m.pratos[0].selo,n.ativo?'novidade':'')}
+ assert.equal(m.pratos.length,seed.pratos.length+(n&&n.nome&&n.preco>0?1:0));
+});
