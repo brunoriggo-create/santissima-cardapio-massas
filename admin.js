@@ -114,6 +114,15 @@ $('pCsv').addEventListener('click',()=>{const l=pedFiltro().filter(p=>!p.conf);i
  const rows=[['Data','Pedido','Nome','Telefone','Valor'].join(';'),...l.map(p=>{const d=dDia(p.at).split('-');return[`${d[2]}/${d[1]}/${d[0]}`,p.id,q(p.nome),p.fone,(p.total-(p.fidDesc||0)).toFixed(2).replace('.',',')].join(';')})];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download=`pedidos-cardapio-${$('pDe').value||'inicio'}-a-${$('pAte').value||'hoje'}.csv`;document.body.appendChild(a);a.click();a.remove()});
 
+// ---------- Exportar para a Central (Vendas): total por dia e canal ----------
+$('pCentral').addEventListener('click',()=>{const l=pedFiltro();if(!l.length)return aviso('Nenhum pedido no período.');
+ const canal=p=>p.origem==='historico'?'WhatsApp direto':p.cond?'Condomínio / grupo':'Cardápio digital',G={};
+ l.forEach(p=>{const d=dDia(p.at),c=canal(p),k=d+'|'+c;const g=G[k]||(G[k]={d,c,n:0,v:0});g.n++;g.v+=Number(p.total||0)-Number(p.fidDesc||0)});
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=Object.values(G).sort((a,b)=>a.d.localeCompare(b.d)||a.c.localeCompare(b.c));
+ const rows=['data;unidade;canal;pedidos;valor;obs;ref',...L.map(g=>[g.d,'Santíssima',q(g.c),g.n,g.v.toFixed(2).replace('.',','),q('Importado do cardápio'),q('cardapio_'+g.d+'_'+g.c.normalize('NFD').replace(/[^\w]+/g,'-'))].join(';'))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}));a.download=`vendas-central-${$('pDe').value||'inicio'}-a-${$('pAte').value||'hoje'}.csv`;document.body.appendChild(a);a.click();a.remove();
+ aviso(`${l.length} pedidos em ${L.length} linhas (dia e canal). Importe em Vendas na Central.`,'ok')});
+
 // ---------- Bairros e taxa de entrega (só admin) ----------
 let baiEd=false;
 function baiDesenha(l){$('bais').innerHTML=l.map((b,i)=>`<div class="row bai" style="margin:4px 0"><input class="grow bn" maxlength="50" value="${esc(b.nome)}" placeholder="Bairro"><input class="bt" inputmode="decimal" style="max-width:120px" value="${b.taxa==null?'':String(b.taxa).replace('.',',')}" placeholder="a confirmar"><button type="button" class="btn sm ghost" data-bx="${i}">Remover</button></div>`).join('')||'<p class="hint">Nenhum bairro. Clique em + Bairro.</p>'}

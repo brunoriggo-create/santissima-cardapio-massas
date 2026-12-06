@@ -73,7 +73,7 @@ textarea{min-height:64px}
  <div class="box" id="bPed" hidden>
   <div class="row"><h2 class="grow" style="margin:0">Pedidos do cardápio</h2><button class="btn sm sec" id="pAtu">Atualizar</button></div>
   <p class="hint">Pedidos enviados pelo cardápio para o WhatsApp (valor só dos pratos, sem frete). Depois que o cliente pagar, clique em <b>Confirmar pedido</b>: a venda e o uso do saldo entram sozinhos na Fidelidade. Pedido desistido: Apagar.</p>
-  <div class="row"><label>De <input type="date" id="pDe"></label><label>Até <input type="date" id="pAte"></label><button class="btn sm" id="pCsv">Baixar CSV para a Fidelidade</button><label class="btn sm sec" style="cursor:pointer">Importar histórico (CSV do CRM)<input type="file" id="pHist" accept=".csv,text/csv" hidden></label></div>
+  <div class="row"><label>De <input type="date" id="pDe"></label><label>Até <input type="date" id="pAte"></label><button class="btn sm" id="pCsv">Baixar CSV para a Fidelidade</button><button class="btn sm sec" id="pCentral" title="Total por dia e canal, para importar em Vendas na Central">Exportar p/ Central</button><label class="btn sm sec" style="cursor:pointer">Importar histórico (CSV do CRM)<input type="file" id="pHist" accept=".csv,text/csv" hidden></label></div>
   <p class="hint" id="pRes"></p>
   <div id="peds" class="log"></div>
  </div>
