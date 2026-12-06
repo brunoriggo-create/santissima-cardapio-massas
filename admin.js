@@ -51,7 +51,7 @@ function desenha(){
  const m=V.menu,adm=V.user.role==='admin';
  $('lista').innerHTML=(m.semSlot?'':linha(m.novidade))+m.pratos.map(linha).join('')+(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'');
  $('addWrap').hidden=!adm;$('add').disabled=m.pratos.length>=V.max;$('cont').textContent=`${m.pratos.length} de ${V.max} pratos`;
- $('bUsers').hidden=!adm;$('bPed').hidden=!adm;if(adm&&!pedOk){pedOk=true;pedCarrega()}
+ $('bUsers').hidden=!adm;$('bPed').hidden=!adm;$('bBai').hidden=!adm;if(adm&&!baiEd)baiDesenha(V.bairros||[]);if(adm&&!pedOk){pedOk=true;pedCarrega()}
  $('users').innerHTML=V.users.map(u=>`<div class="row" style="padding:4px 0"><span class="grow">${esc(u.email)} · ${u.role==='admin'?'admin':'equipe'}</span>${u.role==='admin'?'':`<button class="btn sm ghost" data-du="${u.id}">Remover</button>`}</div>`).join('');
  $('log').innerHTML=V.log.map(l=>`<div>${new Date(l.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(l.text)}${l.quem?' · '+esc(l.quem):''}</div>`).join('')||'<div>Sem alterações ainda.</div>';
 }
@@ -100,7 +100,7 @@ const dDia=iso=>new Date(new Date(iso).getTime()-3*3600e3).toISOString().slice(0
 function pedFiltro(){const de=$('pDe').value,ate=$('pAte').value;return PED.filter(p=>{const d=dDia(p.at);return(!de||d>=de)&&(!ate||d<=ate)})}
 function pedDesenha(){const l=pedFiltro(),tot=l.reduce((s,p)=>s+p.total,0);
  $('pRes').textContent=l.length?`${l.length} pedido(s) · ${brl(tot)} em pratos · ${l.filter(p=>p.fid).length} pediram para usar a Fidelidade`:'Nenhum pedido no período.';
- $('peds').innerHTML=l.slice(0,300).map(p=>`<div style="padding:8px 0;border-bottom:1px solid #0001"><div class="row"><b class="grow">${new Date(p.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(p.nome)} · ${esc(p.fone)}</b><b>${brl(p.total)}</b>${p.conf?`<span class="tag">✓ ${({lancado:'Confirmado · lançado na Fidelidade',pendente:'Confirmado · cliente sem cadastro (ver Pendentes na Fidelidade)',repetido:'Já estava lançado'})[p.conf.st]||'Confirmado'}${p.conf.resgate?' · saldo '+brl(p.conf.resgate)+' usado':''}</span>`:`<button class="btn sm" data-cp="${p.id}">Confirmar pedido</button>`}<button class="btn sm ghost" data-dp="${p.id}">Apagar</button></div>
+ $('peds').innerHTML=l.slice(0,300).map(p=>`<div style="padding:8px 0;border-bottom:1px solid #0001"><div class="row"><b class="grow">${new Date(p.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(p.nome)} · ${esc(p.fone)}</b><b>${brl(p.total)}${p.frete?' + frete '+brl(p.frete):p.frete===0?' · entrega grátis':''}</b>${p.conf?`<span class="tag">✓ ${({lancado:'Confirmado · lançado na Fidelidade',pendente:'Confirmado · cliente sem cadastro (ver Pendentes na Fidelidade)',repetido:'Já estava lançado'})[p.conf.st]||'Confirmado'}${p.conf.resgate?' · saldo '+brl(p.conf.resgate)+' usado':''}</span>`:`<button class="btn sm" data-cp="${p.id}">Confirmar pedido</button>`}<button class="btn sm ghost" data-dp="${p.id}">Apagar</button></div>
  <div>${p.itens.map(i=>`${i.qtd}x ${esc(i.nome)}`).join(', ')}</div>
  <div class="hint">${p.cond?'Condomínio: '+esc(p.condominio)+' – '+esc(p.apto):esc(p.rua)+' – '+esc(p.bairro)+(p.compl?' · '+esc(p.compl):'')} · ${p.pg==='cartao'?'Cartão':'Pix'}${p.conf&&p.conf.aviso?`<div style="color:#b42318">${esc(p.conf.aviso)}</div>`:''}${p.fid?' · <b>quer usar a Fidelidade</b>'+(p.fidDesc?` (saldo ${brl(p.fidDesc)} descontado no site · a pagar ${brl(p.total-p.fidDesc)})`:''):''}</div></div>`).join('');}
 async function pedCarrega(){try{PED=(await api('pedidos')).pedidos||[];pedDesenha()}catch(e){aviso(e.message)}}
@@ -113,3 +113,12 @@ $('pCsv').addEventListener('click',()=>{const l=pedFiltro().filter(p=>!p.conf);i
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[['Data','Pedido','Nome','Telefone','Valor'].join(';'),...l.map(p=>{const d=dDia(p.at).split('-');return[`${d[2]}/${d[1]}/${d[0]}`,p.id,q(p.nome),p.fone,(p.total-(p.fidDesc||0)).toFixed(2).replace('.',',')].join(';')})];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download=`pedidos-cardapio-${$('pDe').value||'inicio'}-a-${$('pAte').value||'hoje'}.csv`;document.body.appendChild(a);a.click();a.remove()});
+
+// ---------- Bairros e taxa de entrega (só admin) ----------
+let baiEd=false;
+function baiDesenha(l){$('bais').innerHTML=l.map((b,i)=>`<div class="row bai" style="margin:4px 0"><input class="grow bn" maxlength="50" value="${esc(b.nome)}" placeholder="Bairro"><input class="bt" inputmode="decimal" style="max-width:120px" value="${b.taxa==null?'':String(b.taxa).replace('.',',')}" placeholder="a confirmar"><button type="button" class="btn sm ghost" data-bx="${i}">Remover</button></div>`).join('')||'<p class="hint">Nenhum bairro. Clique em + Bairro.</p>'}
+const baiLe=()=>[...document.querySelectorAll('#bais .bai')].map(r=>({nome:r.querySelector('.bn').value.trim(),taxa:r.querySelector('.bt').value.trim()}));
+$('bais').addEventListener('input',()=>{baiEd=true});
+$('bais').addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b)return;const l=baiLe();l.splice(+b.dataset.bx,1);baiEd=true;baiDesenha(l)});
+$('baiAdd').addEventListener('click',()=>{const l=baiLe();l.push({nome:'',taxa:''});baiEd=true;baiDesenha(l);const ins=document.querySelectorAll('#bais .bn');ins[ins.length-1].focus()});
+$('baiSal').addEventListener('click',async()=>{const btn=$('baiSal');btn.disabled=true;try{V=await api('bairros',{lista:baiLe().filter(x=>x.nome)});baiEd=false;desenha();aviso('Bairros salvos. Já está no cardápio.','ok')}catch(e){aviso(e.message)}finally{btn.disabled=false}});

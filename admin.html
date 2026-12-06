@@ -64,6 +64,12 @@ textarea{min-height:64px}
   <div id="lista"></div>
   <p id="addWrap" hidden><button class="btn ghost" id="add">+ Novo prato</button> <span class="hint" id="cont"></span></p>
  </div>
+ <div class="box" id="bBai" hidden>
+  <h2 style="margin:0">Bairros e taxa de entrega</h2>
+  <p class="hint">O cliente escolhe o bairro no cardápio e o frete já soma no total. Taxa <b>0</b> = entrega grátis. Taxa <b>vazia</b> = "frete a confirmar" (a equipe responde). Quem não achar o bairro escolhe "Outro bairro".</p>
+  <div id="bais"></div>
+  <p class="row"><button type="button" class="btn sm sec" id="baiAdd">+ Bairro</button><button type="button" class="btn sm" id="baiSal">Salvar bairros</button></p>
+ </div>
  <div class="box" id="bPed" hidden>
   <div class="row"><h2 class="grow" style="margin:0">Pedidos do cardápio</h2><button class="btn sm sec" id="pAtu">Atualizar</button></div>
   <p class="hint">Pedidos enviados pelo cardápio para o WhatsApp (valor só dos pratos, sem frete). Depois que o cliente pagar, clique em <b>Confirmar pedido</b>: a venda e o uso do saldo entram sozinhos na Fidelidade. Pedido desistido: Apagar.</p>

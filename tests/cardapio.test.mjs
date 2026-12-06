@@ -91,3 +91,14 @@ test('confirmar pedido manda para a Fidelidade e marca como confirmado',async()=
   const again=await call({action:'confirmar-pedido',id});assert.equal(again.body.pedido.conf.st,'lancado');
  }finally{globalThis.fetch=of}
 });
+
+test('bairros com taxa: admin salva, cardápio mostra e pedido guarda o frete',async()=>{const {call,pub}=setup();
+ assert.equal((await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'})).status,200);
+ let m=await pub();assert.equal(m.bairros[0].nome,'Pituba');assert.equal(m.bairros[0].taxa,0);
+ assert.equal((await call({action:'bairros',lista:[{nome:'Pituba',taxa:'0'},{nome:'Itaigara',taxa:'6,50'},{nome:'Imbuí',taxa:''}]})).status,200);
+ m=await pub();assert.deepEqual(m.bairros,[{nome:'Pituba',taxa:0},{nome:'Itaigara',taxa:6.5},{nome:'Imbuí',taxa:null}]);
+ assert.equal((await call({action:'bairros',lista:[{nome:'A',taxa:'-1'}]})).status,400);
+ const nome=seed.pratos[0].nome;
+ await call({action:'pedido',nome:'Bia',fone:'71988887777',itens:[{nome,qtd:1}],bairro:'Itaigara',rua:'R 1'},'cli');
+ const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l[0].frete,6.5);
+});
