@@ -102,3 +102,11 @@ test('bairros com taxa: admin salva, cardápio mostra e pedido guarda o frete',a
  await call({action:'pedido',nome:'Bia',fone:'71988887777',itens:[{nome,qtd:1}],bairro:'Itaigara',rua:'R 1'},'cli');
  const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l[0].frete,6.5);
 });
+
+test('importa histórico do CRM sem duplicar e sem mandar para a Fidelidade',async()=>{const {call}=setup();
+ assert.equal((await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'})).status,200);
+ const lista=[{data:'2026-11-12',nome:'Ana',whatsapp:'55 71 9401-7844',bairro:'Pituba',valor:'25,00',descricao:'',ref:'f1'},{data:'2026-11-13',nome:'Bia',whatsapp:'71991361565',bairro:'Pituba',valor:'54',ref:'f2'},{data:'x',valor:'1',ref:'f3'}];
+ let r=await call({action:'importar-historico',lista});assert.equal(r.body.add,2);assert.equal(r.body.ignoradas,1);
+ r=await call({action:'importar-historico',lista});assert.equal(r.body.add,0);assert.equal(r.body.rep,2);
+ const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l.length,2);assert.equal(l.find(p=>p.nome==='Ana').fone,'7194017844');assert.equal(l[0].conf.st,'historico');
+});
