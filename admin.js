@@ -115,7 +115,7 @@ $('pCsv').addEventListener('click',()=>{const l=pedFiltro().filter(p=>!p.conf);i
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download=`pedidos-cardapio-${$('pDe').value||'inicio'}-a-${$('pAte').value||'hoje'}.csv`;document.body.appendChild(a);a.click();a.remove()});
 
 // ---------- Exportar para a Central (Vendas): total por dia e canal ----------
-$('pCentral').addEventListener('click',()=>{const l=pedFiltro();if(!l.length)return aviso('Nenhum pedido no período.');
+$('pCentral').addEventListener('click',()=>{if(!$('pDe').value||!$('pAte').value)return aviso('Preencha De e Até antes de exportar para a Central.');const l=pedFiltro();if(!l.length)return aviso('Nenhum pedido no período.');
  const canal=p=>p.origem==='historico'?'WhatsApp direto':p.cond?'Condomínio / grupo':'Cardápio digital',G={};
  l.forEach(p=>{const d=dDia(p.at),c=canal(p),k=d+'|'+c;const g=G[k]||(G[k]={d,c,n:0,v:0});g.n++;g.v+=Number(p.total||0)-Number(p.fidDesc||0)});
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=Object.values(G).sort((a,b)=>a.d.localeCompare(b.d)||a.c.localeCompare(b.c));
