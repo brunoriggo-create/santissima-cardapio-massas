@@ -14,6 +14,18 @@
 <meta property="og:image:height" content="630">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Meta Pixel: só depois do "Aceitar" no aviso de cookies (mesma regra do GA4) -->
+<script>
+(function(){
+const ID='2608823422953782';let on=false;
+window.metaLoad=function(){if(on)return;on=true;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+// Sem coleta automática de cliques: o link do WhatsApp leva nome e endereço do cliente
+fbq('set','autoConfig',false,ID);fbq('init',ID);fbq('track','PageView')};
+window.metaLead=function(){if(on)fbq('track','Lead')};
+try{if(localStorage.getItem('ck_cardapio')==='sim')metaLoad()}catch(e){}
+})();
+</script>
 <style>
 /* VOICE: cardápio de grupo, quente e direto, para o morador escolher no celular em segundos.
    IDEA: o balcão da Santíssima: os potes alinhados, cada um com sua etiqueta de preço.
@@ -138,7 +150,7 @@ const GA='G-4MN3JNL42V',CK='ck_cardapio';window.dataLayer=window.dataLayer||[];w
 let gaOn=false;function gaLoad(){if(gaOn)return;gaOn=true;const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA;document.head.appendChild(sc);gtag('js',new Date());gtag('config',GA)}
 let ckv=null;try{ckv=localStorage.getItem(CK)}catch(e){}
 if(ckv==='sim')gaLoad();else if(ckv!=='nao')$('ck').hidden=false;
-const ckSet=v=>{try{localStorage.setItem(CK,v)}catch(e){}$('ck').hidden=true;if(v==='sim')gaLoad()};
+const ckSet=v=>{try{localStorage.setItem(CK,v)}catch(e){}$('ck').hidden=true;if(v==='sim'){gaLoad();metaLoad()}};
 $('cko').addEventListener('click',()=>ckSet('sim'));$('ckn').addEventListener('click',()=>ckSet('nao'));
 $('fk').addEventListener('change',e=>{document.getElementById('frt').hidden=e.target.checked;document.querySelectorAll('.ent .err').forEach(x=>x.classList.remove('err'));$('cdf').hidden=!e.target.checked;$('ruaf').hidden=e.target.checked;render()});
 $('pxc').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('71981568965');e.target.textContent='Chave copiada'}catch(err){e.target.textContent='71981568965'}setTimeout(()=>e.target.textContent='Copiar chave',2500)});
@@ -160,6 +172,7 @@ $('cta').addEventListener('click',e=>{
   try{localStorage.setItem(DK,JSON.stringify({fn:fv('fn'),fw:fv('fw'),fk:cond(),fq:fv('fq'),fa:fv('fa'),fb:fv('fb'),fbo:fv('fbo'),fr:fv('fr'),fc:fv('fc'),pg:document.querySelector('input[name=pg]:checked').value}))}catch(err){}
   try{fetch('/api/cardapio',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({action:'pedido',nome:fv('fn'),fone:wd,cond:cond(),condominio:fv('fq'),apto:fv('fa'),bairro:bNome(),rua:fv('fr'),compl:fv('fc'),pg:document.querySelector('input[name=pg]:checked').value,fid:document.getElementById('fu').checked,fidDesc:DSC,itens:P.map((p,i)=>Q[i]?{nome:p.nome,qtd:Q[i]}:null).filter(Boolean)})}).catch(()=>{})}catch(err){}
   if(gaOn)gtag('event','pedido_whatsapp',{currency:'BRL',value:P.reduce((s,p,i)=>s+p.preco*Q[i],0),pratos:n,cardapio:'massas',bairro:cond()?'condominio':bNome().slice(0,40)});
+  metaLead();
 });
 fetch('/api/cardapio',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('pratos.json',{cache:'no-store'}).then(r=>r.json())).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);BA=Array.isArray(d.bairros)?d.bairros:[];opBairros();if(BA0){$('fb').value=BA0;if($('fb').value!==BA0)$('fb').value='';$('fbol').hidden=$('fb').value!=='__outro'}draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
 render();
