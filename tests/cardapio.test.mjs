@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {createApp,MAX_PRATOS} from '../lib/cardapio.mjs';
+import {createApp,MAX_PRATOS,FRETE_GRATIS_MIN} from '../lib/cardapio.mjs';
 class MemoryStore{m=new Map();n=0;async get(k){return structuredClone(this.m.get(k)?.data??null)}async getWithMetadata(k){return structuredClone(this.m.get(k)||null)}
  async setJSON(k,d,o={}){const old=this.m.get(k);if(o.onlyIfNew&&old||o.onlyIfMatch&&old?.etag!==o.onlyIfMatch)return{modified:false};const etag=String(++this.n);this.m.set(k,{data:structuredClone(d),etag});return{modified:true,etag}}
  async set(k,d,o={}){this.m.set(k,{data:d,metadata:o.metadata||{},etag:String(++this.n)});return{modified:true}}async delete(k){this.m.delete(k)}}
@@ -101,6 +101,26 @@ test('bairros com taxa: admin salva, cardápio mostra e pedido guarda o frete',a
  const nome=seed.pratos[0].nome;
  await call({action:'pedido',nome:'Bia',fone:'71988887777',itens:[{nome,qtd:1}],bairro:'Itaigara',rua:'R 1'},'cli');
  const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l[0].frete,6.5);
+});
+
+test('frete grátis a partir de R$ 60 em pratos, só em bairro da lista',async()=>{const {call}=setup();
+ await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ await call({action:'bairros',lista:[{nome:'Itaigara',taxa:'10'},{nome:'Imbuí',taxa:''}]});
+ const [a,b]=(await call({action:'ver'})).body.menu.pratos;
+ const preco=(p,v)=>call({action:'salvar',id:p.id,nome:p.nome,preco:v,peso_g:450,descricao:p.descricao});
+ await preco(a,'59,99');await preco(b,'60');
+ const frete=async(p,extra)=>{assert.equal((await call({action:'pedido',nome:'Bia',fone:'71988887777',itens:[{nome:p.nome,qtd:1}],rua:'R 1',...extra},'cli')).status,200);return(await call({action:'pedidos'})).body.pedidos[0].frete};
+ assert.equal(await frete(a,{bairro:'Itaigara'}),10);
+ assert.equal(await frete(b,{bairro:'Itaigara'}),0);
+ assert.equal(await frete(a,{bairro:'Imbuí'}),null);
+ assert.equal(await frete(b,{bairro:'Imbuí'}),0);
+ assert.equal(await frete(b,{bairro:'Piatã',outro:true}),null);
+ assert.equal(await frete(b,{bairro:'Itaigara',outro:true}),null);
+});
+
+test('valor do frete grátis é o mesmo na página e no servidor',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.equal(Number(html.match(/FRETE_GRATIS_MIN=(\d+)/)[1]),FRETE_GRATIS_MIN);
 });
 
 test('importa histórico do CRM sem duplicar e sem mandar para a Fidelidade',async()=>{const {call}=setup();

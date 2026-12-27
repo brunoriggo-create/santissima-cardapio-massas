@@ -24,6 +24,8 @@ O painel é quem manda no cardápio. Tudo o que muda lá aparece na hora no card
 
 Os dados ficam no Netlify Blobs (loja `santissima-cardapio-v1`). Nenhum dado de cliente é guardado.
 
+**Frete grátis:** pedidos a partir de R$ 60,00 em pratos têm frete grátis nos bairros da lista ("Outro bairro" segue a confirmar). O valor mínimo é `FRETE_GRATIS_MIN`, em `index.html` e em `lib/cardapio.mjs`; mude nos dois.
+
 ### Ativação (uma vez)
 Na Netlify, em Project configuration > Environment variables, crie:
 - `ADMIN_EMAIL` = e-mail do admin;
