@@ -138,6 +138,7 @@ test('página não tem mais condomínio parceiro',()=>{
  assert.doesNotMatch(html,/Sou morador de condomínio|Condomínio parceiro:|id="f[kqa]"|cond\(\)/);
  assert.match(html,/para ver o frete\. Moradores da Pituba têm frete grátis\./);
  assert.match(html,/<b>Santíssima Pasta<\/b>/);assert.match(html,/<span class="tag">Preço de grupo<\/span>/);
+ assert.match(html,/<span class="tag fg"><svg [^>]*aria-hidden="true">.*?<\/svg>Frete grátis na Pituba<\/span>/);
 });
 
 test('valor do frete grátis é o mesmo na página e no servidor',()=>{
