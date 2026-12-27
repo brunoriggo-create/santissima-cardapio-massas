@@ -118,6 +118,28 @@ test('frete grátis a partir de R$ 60 em pratos, só em bairro da lista',async()
  assert.equal(await frete(b,{bairro:'Itaigara',outro:true}),null);
 });
 
+test('marca antiga de condomínio não dá frete grátis: vale a regra do bairro',async()=>{const {call}=setup();
+ await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ await call({action:'bairros',lista:[{nome:'Pituba',taxa:'0'},{nome:'Itaigara',taxa:'10'},{nome:'Imbuí',taxa:''}]});
+ const p=(await call({action:'ver'})).body.menu.pratos[0];
+ await call({action:'salvar',id:p.id,nome:p.nome,preco:'30',peso_g:450,descricao:p.descricao});
+ const pedido=async(qtd,extra)=>{assert.equal((await call({action:'pedido',nome:'Bia',fone:'71988887777',itens:[{nome:p.nome,qtd}],cond:true,condominio:'Jardim',apto:'B 301',...extra},'cli')).status,200);return(await call({action:'pedidos'})).body.pedidos[0]};
+ const semBairro=await pedido(1,{});assert.equal(semBairro.frete,null);assert.equal(semBairro.condominio,'Jardim');
+ assert.equal((await pedido(2,{})).frete,null);
+ assert.equal((await pedido(1,{bairro:'Itaigara'})).frete,10);
+ assert.equal((await pedido(2,{bairro:'Itaigara'})).frete,0);
+ assert.equal((await pedido(1,{bairro:'Pituba'})).frete,0);
+ assert.equal((await pedido(1,{bairro:'Imbuí'})).frete,null);
+ assert.equal((await pedido(2,{bairro:'Piatã',outro:true})).frete,null);
+});
+
+test('página não tem mais condomínio parceiro',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/Sou morador de condomínio|Condomínio parceiro:|id="f[kqa]"|cond\(\)/);
+ assert.match(html,/para ver o frete\. Moradores da Pituba têm frete grátis\./);
+ assert.match(html,/<b>Santíssima Pasta<\/b>/);assert.match(html,/<span class="tag">Preço de grupo<\/span>/);
+});
+
 test('valor do frete grátis é o mesmo na página e no servidor',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal(Number(html.match(/FRETE_GRATIS_MIN=(\d+)/)[1]),FRETE_GRATIS_MIN);
