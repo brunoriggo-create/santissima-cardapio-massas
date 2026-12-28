@@ -33,6 +33,22 @@ textarea{min-height:64px}
 .log{font-size:13px;color:var(--mute);max-height:260px;overflow:auto}.log div{padding:4px 0;border-top:1px dashed var(--line)}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
 .badge{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-bottom:4px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.nav a{flex:none;display:inline-flex;gap:6px;align-items:center;background:#fff;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border-radius:999px;padding:9px 13px;box-shadow:0 1px 2px #0001}
+.nav a b{font-size:12px;color:var(--red)}.nav a b.ok{color:var(--ok)}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.ok{background:var(--ok)}
+.agora{background:#2b1d16;color:#fff}.agora h2{color:#fff}
+.tarefas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.tarefa{background:#ffffff14;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tarefa .tt{display:flex;gap:8px;align-items:center;font-weight:700}.tarefa .n{width:24px;height:24px;border-radius:50%;background:#f3c7b8;color:#2b1d16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.tarefa .n.ok{background:#bfe3c9}.tarefa p{margin:0;font-size:13px;color:#ecdccf}.tarefa .btn{margin-top:auto;background:#fff;color:var(--ink);text-align:center;text-decoration:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.kpi{background:#fbf5f0;border-radius:10px;padding:10px 12px}.kpi span{font-size:12px;color:var(--mute);font-weight:600}.kpi b{display:block;font-size:21px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{font-size:12px;border-radius:999px;padding:4px 10px;background:#efe3da}.chip.soon{background:transparent;border:1px dashed #c9b2a2;color:var(--mute)}
+.fil{display:inline-flex;gap:4px;background:#efe3da;padding:3px;border-radius:10px}.fil button{border:0;background:transparent;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.fil button.on{background:var(--red);color:#fff}
+.estq{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.estq label{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:13px}
+.estq label span{flex:1;min-width:0}.estq input{width:64px;flex:none;padding:6px 8px;text-align:right;font-size:15px}.estq small{color:var(--mute);font-size:11px;white-space:nowrap}
+.sel{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -58,11 +74,66 @@ textarea{min-height:64px}
 </section>
 
 <section id="vPainel" hidden>
- <div class="box">
-  <div class="row"><h2 class="grow" style="margin:0">Hoje tem?</h2><button class="btn sm sec" id="tudo">Tudo disponível</button></div>
+ <nav class="nav" aria-label="Seções do painel">
+  <a href="#bAgora">Painel do dia</a>
+  <a href="#bCard">Cardápio <b id="nCard"></b></a>
+  <a href="#bEst">Estoque <b id="nEst"></b></a>
+  <a href="#bCaixa">Caixa <span class="dot" id="nCx"></span></a>
+  <a href="#bFat" id="nFat" hidden>Faturamento</a>
+  <a href="#bBai" id="nBai" hidden>Bairros e frete</a>
+  <a href="#bUsers" id="nUsr" hidden>Acessos</a>
+ </nav>
+
+ <div class="box agora" id="bAgora">
+  <div class="row"><h2 class="grow" style="margin:0">O que fazer agora</h2><span class="hint" style="color:#ecdccf" id="pend"></span></div>
+  <div class="tarefas" style="margin-top:10px">
+   <div class="tarefa"><div class="tt"><span class="n" id="t1n">1</span><span id="t1t">Abrir o caixa</span></div><p id="t1p"></p><a class="btn sm" href="#bCaixa" id="t1b">Abrir caixa</a></div>
+   <div class="tarefa"><div class="tt"><span class="n" id="t2n">2</span><span id="t2t">Lançar o estoque</span></div><p id="t2p"></p><a class="btn sm" href="#bEst">Lançar estoque</a></div>
+   <div class="tarefa"><div class="tt"><span class="n" id="t3n">!</span><span id="t3t"></span></div><p id="t3p">Confira se algum pode voltar hoje.</p><a class="btn sm" href="#bCard" id="t3b">Revisar pausados</a></div>
+  </div>
+ </div>
+
+ <div class="box" id="bKpi" hidden>
+  <div class="kpis">
+   <div class="kpi"><span>Faturamento hoje · cardápio</span><b id="kTot">R$ 0,00</b></div>
+   <div class="kpi"><span>Pedidos hoje · cardápio</span><b id="kPed">0</b></div>
+   <div class="kpi"><span>Ticket médio</span><b id="kTic">R$ 0,00</b></div>
+   <div class="kpi"><span>No cardápio agora</span><b id="kDisp"></b></div>
+  </div>
+ </div>
+
+ <div class="box" id="bCaixa">
+  <div class="row"><h2 class="grow" style="margin:0">Caixa</h2><b id="cxSt" style="font-size:13px"></b></div>
+  <form id="fCxAbrir" hidden><div class="row"><div class="grow"><label for="cxTroco">Troco inicial (R$)</label><input id="cxTroco" inputmode="decimal" placeholder="0,00"></div><div class="grow"><label for="cxResp">Responsável</label><input id="cxResp" maxlength="60" placeholder="Nome"></div></div>
+   <p><button class="btn" style="width:100%">Abrir caixa</button></p></form>
+  <div id="cxAberto" hidden>
+   <p id="cxInfo" style="margin:6px 0"></p>
+   <form id="fCxMov" class="row"><select id="cxTipo" class="sel" style="max-width:150px"><option value="sangria">Sangria</option><option value="suprimento">Suprimento</option></select><input id="cxValor" class="grow" inputmode="decimal" placeholder="Valor (R$)" style="max-width:140px"><button class="btn sm sec">Registrar</button></form>
+   <div id="cxMovs" class="log" style="margin-top:6px"></div>
+   <p><button type="button" class="btn ghost" id="cxFechar">Fechar caixa</button></p>
+  </div>
+ </div>
+
+ <div class="box" id="bFat" hidden>
+  <h2 style="margin:0">Faturamento do dia</h2>
+  <p class="hint">Somente pedidos feitos pelo cardápio digital (valor dos pratos, sem frete). WhatsApp e outros canais ficam na Central.</p>
+  <div class="kpis" style="margin-top:8px"><div class="kpi"><span>Pedidos</span><b id="fPed">0</b></div><div class="kpi"><span>Total</span><b id="fTot">R$ 0,00</b></div><div class="kpi"><span>Ticket médio</span><b id="fTic">R$ 0,00</b></div></div>
+  <p class="hint" id="fPg"></p>
+ </div>
+
+ <div class="box" id="bCard">
+  <div class="row"><h2 class="grow" style="margin:0">Cardápio de hoje</h2><button class="btn sm sec" id="tudo">Tudo disponível</button></div>
+  <div class="row" style="margin-top:8px"><div class="fil" role="group" aria-label="Filtrar"><button type="button" data-fl="todos" class="on">Todos</button><button type="button" data-fl="on">Ativos</button><button type="button" data-fl="off">Pausados</button></div></div>
+  <div class="chips"><span class="chip">Pratos</span><span class="chip">Acompanhamentos</span><span class="chip soon">Bebidas · em breve</span><span class="chip soon">Sobremesas · em breve</span><span class="chip soon">Combos · em breve</span></div>
   <p class="hint">Vermelho = tem (aparece "Quero"). Cinza = não tem ("Indisponível hoje"). "Acabou hoje" volta sozinho amanhã. Muda no cardápio na hora.</p>
   <div id="lista"></div>
-  <p id="addWrap" hidden><button class="btn ghost" id="add">+ Novo prato</button> <span class="hint" id="cont"></span></p>
+  <p id="addWrap" hidden><button class="btn ghost" id="add">+ Novo prato ou acompanhamento</button> <span class="hint" id="cont"></span></p>
+ </div>
+
+ <div class="box" id="bEst">
+  <div class="row"><h2 class="grow" style="margin:0">Estoque do dia <span class="hint">(manual)</span></h2><b id="estSt" style="font-size:13px"></b></div>
+  <p class="hint">Porções prontas na abertura de cada item ativo. Salva ao sair do campo. Os pedidos do cardápio descontam do restante.</p>
+  <div class="estq" id="estq"></div>
  </div>
  <div class="box" id="bBai" hidden>
   <h2 style="margin:0">Bairros e taxa de entrega</h2>
@@ -84,6 +155,7 @@ textarea{min-height:64px}
   <form id="fUser" class="row" style="margin-top:8px"><input id="ue" class="grow" type="email" placeholder="e-mail da equipe" required><input id="up" class="grow" type="password" placeholder="senha (mín. 10)" minlength="10" autocomplete="new-password" required><button class="btn sm">Criar acesso</button></form>
  </div>
  <div class="box"><h2>Histórico</h2><div id="log" class="log"></div></div>
+ <div class="box"><h2>Em breve</h2><div class="chips"><span class="chip soon">Gestão fiscal</span><span class="chip soon">Relatórios</span><span class="chip soon">Edição do cardápio + link público</span><span class="chip soon">CMV · fichas técnicas</span><span class="chip soon">Insumos</span><span class="chip soon">Redes sociais</span><span class="chip soon">Integrações</span><span class="chip soon">Disparo Zap</span></div></div>
 </section>
 </main>
 <script src="admin.js"></script>
