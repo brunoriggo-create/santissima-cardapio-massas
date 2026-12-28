@@ -30,7 +30,13 @@ function diaDesenha(){
  const cx=DIA?.caixa||{aberto:false},E=DIA?.estoque||{},VD=DIA?.vendidos||{},lanc=A.filter(p=>E[p.id]!=null).length,estOk=A.length>0&&lanc===A.length;
  // menu de seções
  $('nCard').textContent=A.length+'/'+todos.length;$('nEst').textContent=lanc+'/'+A.length;$('nEst').className=estOk?'ok':'';$('nCx').className='dot'+(cx.aberto?' ok':'');
- ['nFat','nBai','nUsr'].forEach(x=>$(x).hidden=!adm);$('bKpi').hidden=!adm;$('bFat').hidden=!adm;
+ ['nFat','nBai','nUsr','nPed'].forEach(x=>$(x).hidden=!adm);$('bKpi').hidden=!adm;$('bFat').hidden=!adm;
+ $('nCard').className=pa?'':'ok';
+ $('hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+ $('pill').className='pill'+(cx.aberto?' ok':'');$('pillDot').className='dot'+(cx.aberto?' ok':'');$('pillTx').textContent=cx.aberto?'Caixa aberto':'Caixa fechado';
+ $('qCx').textContent=cx.aberto?'Caixa aberto':'Abrir caixa';$('qCxS').textContent=cx.aberto?'Desde '+hm(cx.abertoEm)+' · sangria e fechamento':'Troco e responsável';
+ $('qEstS').textContent=lanc+' de '+A.length+' itens lançados';$('qPausS').textContent=A.length+' ativos · '+pa+' pausados';
+ $('tk1').className='tarefa k1'+(cx.aberto?' feito':'');$('tk2').className='tarefa k2'+(estOk?' feito':'');$('tk3').className='tarefa k3'+(pa?'':' feito');$('t2b').hidden=estOk;
  // o que fazer agora
  const set=(n,ok,num)=>{$(n).textContent=ok?'✓':num;$(n).className='n'+(ok?' ok':'')};
  set('t1n',cx.aberto,'1');$('t1t').textContent=cx.aberto?'Caixa aberto':'Abrir o caixa';$('t1p').textContent=cx.aberto?'Aberto às '+hm(cx.abertoEm)+' · '+(cx.responsavel||''):'Registre o troco inicial e o responsável do dia.';$('t1b').hidden=!!cx.aberto;
@@ -85,7 +91,7 @@ function form(p){
 function desenha(){
  const m=V.menu,adm=V.user.role==='admin';
  const vis=p=>FIL==='todos'||(FIL==='on'?p.tem:!p.tem);
- $('lista').innerHTML=(m.semSlot||!vis(m.novidade)?'':linha(m.novidade))+(m.pratos.filter(vis).map(linha).join('')||(FIL==='off'?'<p class="hint">Nenhum item pausado.</p>':''))+(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'');
+ $('lista').innerHTML=(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'')+(m.semSlot||!vis(m.novidade)?'':linha(m.novidade))+(m.pratos.filter(vis).map(linha).join('')||(FIL==='off'?'<p class="hint">Nenhum item pausado.</p>':''));
  $('addWrap').hidden=!adm;$('add').disabled=m.pratos.length>=V.max;$('cont').textContent=`${m.pratos.length} de ${V.max} pratos`;
  $('bUsers').hidden=!adm;$('bPed').hidden=!adm;$('bBai').hidden=!adm;if(adm&&!baiEd)baiDesenha(V.bairros||[]);if(adm&&!pedOk){pedOk=true;pedCarrega()}
  $('users').innerHTML=V.users.map(u=>`<div class="row" style="padding:4px 0"><span class="grow">${esc(u.email)} · ${u.role==='admin'?'admin':'equipe'}</span>${u.role==='admin'?'':`<button class="btn sm ghost" data-du="${u.id}">Remover</button>`}</div>`).join('');
@@ -109,6 +115,7 @@ document.addEventListener('click',async ev=>{
  if(t.id==='tudo')return faz('tudo-disp',{},'Tudo disponível.');
  if(d.fl){FIL=d.fl;return desenha()}
  if(t.id==='t3b'){FIL='off';desenha();return}
+ if(t.id==='qNovo'){if(V.user.role!=='admin')return aviso('Só o administrador cadastra itens.');aberto='novo';desenha();$('bCard').scrollIntoView({behavior:'smooth'});return}
  if(t.id==='cxFechar'){if(confirm('Fechar o caixa de hoje?'))return diaFaz('caixa',{op:'fechar'},'Caixa fechado.');return}
  if(t.id==='add'){aberto='novo';return desenha()}
  if(d.t){const p=acha(d.t);return faz('disp',{id:d.t,valor:!p.tem},p.tem?p.nome+': não tem.':p.nome+': tem.')}

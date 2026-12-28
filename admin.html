@@ -7,65 +7,112 @@
 <title>Painel do Cardápio · Santíssima</title>
 <link rel="icon" href="logo.webp">
 <style>
-:root{--red:#b3201f;--red2:#8e1716;--ok:#1f7a3a;--gray:#9a9a9a;--ink:#2b1d16;--mute:#7a6a60;--bg:#f5e1d2;--card:#fff;--line:#ead6c6}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--red);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header img{width:36px;height:36px;border-radius:50%;background:#fff}header h1{font-size:17px;margin:0;flex:1}
-header button{background:transparent;color:#fff;border:1px solid #fff8;border-radius:8px;padding:6px 10px;font-size:13px}
-main{max-width:760px;margin:0 auto;padding:14px}
-.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
-h2{font-size:16px;margin:0 0 10px}label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
-textarea{min-height:64px}
-.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:600;font-size:15px;cursor:pointer;background:var(--red);color:#fff}
-.btn.sec{background:#efe3da;color:var(--ink)}.btn.sm{padding:7px 10px;font-size:13px}.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--red)}
+:root{--teal:#127f72;--teal2:#0d6157;--red:#c4243f;--red2:#9c1b31;--orange:#d9731f;--blue:#2f5fb3;--ok:#127f72;--gray:#a3a7a6;--ink:#1f2a2a;--mute:#5f6b69;--bg:#f4f1eb;--card:#fff;--line:#e5ded3;--side:#ffffff;--shadow:0 1px 2px #0000000d,0 4px 14px #0000000a}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+/* topo (login e celular) */
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:6}
+header img{width:40px;height:40px;border-radius:50%}header h1{font-size:16px;margin:0;flex:1;font-weight:700}
+header .hb{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+main{padding:20px}
+.solo{max-width:440px;margin:40px auto}
+/* layout do painel */
+.lay{display:flex;gap:22px;align-items:flex-start;max-width:1400px;margin:0 auto}
+.side{flex:none;width:240px;background:var(--side);border-radius:18px;padding:18px 12px;box-shadow:var(--shadow);position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
+.side .brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.side .brand img{width:52px;height:52px;border-radius:50%}.side .brand span{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--mute);line-height:1.35}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:14.5px;font-weight:600}
+.nav a:hover{background:#f1f5f4}.nav a.cur{background:#e4f1ee;color:var(--teal2)}
+.nav a svg{flex:none}.nav a .lb{flex:1}.nav a b{font-size:12px;font-weight:800;color:var(--red);background:#fbe7ea;border-radius:999px;padding:2px 8px}.nav a b.ok{color:var(--teal2);background:#e4f1ee}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red)}.dot.ok{background:var(--ok)}
+.soonl{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--mute);padding:16px 12px 6px}
+.soon a{font-weight:500;color:var(--mute);font-size:13.5px;padding:8px 12px}
+.cont{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;align-items:start}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h2{font-size:28px;margin:0;letter-spacing:-.4px}.top p{margin:0 0 2px;color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;font-weight:700;font-size:14px;background:#fbe7ea;color:var(--red2)}.pill.ok{background:#e4f1ee;color:var(--teal2)}
+/* caixas */
+.box{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0}label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid #127f7240;border-color:var(--teal)}
+textarea{min-height:70px}
+.sel{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff}
+/* botões retangulares */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:15px;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;min-height:46px}
+.btn:hover{filter:brightness(.95)}.btn.sec{background:#eef1f0;color:var(--ink)}.btn.sm{padding:9px 13px;font-size:13.5px;min-height:38px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}.btn.red{background:var(--red)}.btn.orange{background:var(--orange)}.btn.blue{background:var(--blue)}.btn.dark{background:var(--ink)}
+.btn.wide{width:100%}
+/* ações rápidas: botões grandes coloridos */
+.acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.acao{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border:0;border-radius:16px;padding:18px;min-height:118px;color:#fff;text-decoration:none;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.acao svg{opacity:.95}.acao b{font-size:16px}.acao small{font-size:12.5px;opacity:.9;margin-top:auto}
+.acao.c1{background:var(--teal)}.acao.c2{background:var(--orange)}.acao.c3{background:var(--red)}.acao.c4{background:var(--blue)}.acao.c5{background:var(--ink)}
+.acao:hover{transform:translateY(-1px);filter:brightness(1.03)}
+/* o que fazer agora */
+.tarefas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tarefa{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;color:#fff;min-height:150px}
+.tarefa.k1{background:var(--teal)}.tarefa.k2{background:var(--orange)}.tarefa.k3{background:var(--red)}
+.tarefa.feito{background:#eef6f3;color:var(--ink);min-height:0}.tarefa.feito p{color:var(--mute)}
+.tarefa .tt{display:flex;gap:10px;align-items:center;font-weight:800;font-size:16px}
+.tarefa .n{width:28px;height:28px;border-radius:50%;background:#ffffff33;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none}
+.tarefa .n.ok{background:var(--teal);color:#fff}.tarefa p{margin:0;font-size:13.5px;color:#ffffffe6}
+.tarefa .btn{margin-top:auto;background:#fff;color:var(--ink);width:100%}
+/* números */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);border-top:4px solid var(--teal)}
+.kpi.o{border-top-color:var(--orange)}.kpi.r{border-top-color:var(--red)}.kpi.b{border-top-color:var(--blue)}
+.kpi span{font-size:12.5px;color:var(--mute);font-weight:700}.kpi b{display:block;font-size:26px;margin-top:4px;letter-spacing:-.3px}
+.kpi.in{box-shadow:none;background:#f6f8f7;border-top:0;padding:12px}.kpi.in b{font-size:20px}
+/* cardápio */
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
-.item{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
-.item img,.item .nofoto{width:72px;height:54px;object-fit:cover;border-radius:8px;background:#eee}
-.item.off img{filter:grayscale(1);opacity:.6}
-.nm{font-weight:700}.pr{color:var(--mute);font-size:14px}.tag{font-size:12px;background:#fff3c4;border-radius:6px;padding:2px 6px;margin-left:4px}
-.tog{min-width:120px;border:0;border-radius:999px;padding:10px 14px;font-weight:700;color:#fff;font-size:14px;cursor:pointer}
-.tog.on{background:var(--red)}.tog.off{background:var(--gray)}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.msg{padding:10px;border-radius:10px;margin-bottom:12px;font-size:14px}.msg.err{background:#fde2e1;color:#8a1513}.msg.ok{background:#e1f4e6;color:#1f5c2f}
-.edit{background:#fbf5f0;border-radius:10px;padding:10px;margin-top:8px;grid-column:1/-1}
-.log{font-size:13px;color:var(--mute);max-height:260px;overflow:auto}.log div{padding:4px 0;border-top:1px dashed var(--line)}
+.item img,.item .nofoto{width:76px;height:57px;object-fit:cover;border-radius:10px;background:#eee}
+.item.off img{filter:grayscale(1);opacity:.55}.item.off .nm{color:var(--mute)}
+.nm{font-weight:700}.pr{color:var(--mute);font-size:14px}.tag{font-size:11.5px;font-weight:700;background:#fff1cc;border-radius:6px;padding:2px 7px;margin-left:4px}
+.tog{min-width:126px;border:0;border-radius:12px;padding:11px 14px;font-weight:800;color:#fff;font-size:14px;cursor:pointer}
+.tog.on{background:var(--teal)}.tog.off{background:var(--gray)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fil{display:inline-flex;gap:4px;background:#eef1f0;padding:4px;border-radius:12px}.fil button{border:0;background:transparent;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}.fil button.on{background:var(--teal);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:#e4f1ee;color:var(--teal2)}.chip.soon{background:transparent;border:1px dashed #c4c9c7;color:var(--mute);font-weight:500}
+.edit{background:#f7f9f8;border-radius:14px;padding:14px;margin-top:10px;grid-column:1/-1}
+/* estoque */
+.estq{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.estq label{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-size:13.5px;font-weight:600}
+.estq label span{flex:1;min-width:0}.estq input{width:70px;flex:none;padding:8px;text-align:right;font-size:16px}.estq small{color:var(--mute);font-size:11px;white-space:nowrap;font-weight:500}
+/* diversos */
+.msg{padding:12px 14px;border-radius:12px;margin:0 auto 14px;font-size:14px;max-width:1400px}.msg.err{background:#fde2e1;color:#8a1513}.msg.ok{background:#e1f4ec;color:#0d5a4f}
+.log{font-size:13px;color:var(--mute);max-height:280px;overflow:auto}.log div{padding:5px 0;border-top:1px dashed var(--line)}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
-.badge{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-bottom:4px}
-.nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
-.nav a{flex:none;display:inline-flex;gap:6px;align-items:center;background:#fff;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border-radius:999px;padding:9px 13px;box-shadow:0 1px 2px #0001}
-.nav a b{font-size:12px;color:var(--red)}.nav a b.ok{color:var(--ok)}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.ok{background:var(--ok)}
-.agora{background:#2b1d16;color:#fff}.agora h2{color:#fff}
-.tarefas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-.tarefa{background:#ffffff14;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.tarefa .tt{display:flex;gap:8px;align-items:center;font-weight:700}.tarefa .n{width:24px;height:24px;border-radius:50%;background:#f3c7b8;color:#2b1d16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
-.tarefa .n.ok{background:#bfe3c9}.tarefa p{margin:0;font-size:13px;color:#ecdccf}.tarefa .btn{margin-top:auto;background:#fff;color:var(--ink);text-align:center;text-decoration:none}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.kpi{background:#fbf5f0;border-radius:10px;padding:10px 12px}.kpi span{font-size:12px;color:var(--mute);font-weight:600}.kpi b{display:block;font-size:21px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{font-size:12px;border-radius:999px;padding:4px 10px;background:#efe3da}.chip.soon{background:transparent;border:1px dashed #c9b2a2;color:var(--mute)}
-.fil{display:inline-flex;gap:4px;background:#efe3da;padding:3px;border-radius:10px}.fil button{border:0;background:transparent;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.fil button.on{background:var(--red);color:#fff}
-.estq{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
-.estq label{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:13px}
-.estq label span{flex:1;min-width:0}.estq input{width:64px;flex:none;padding:6px 8px;text-align:right;font-size:15px}.estq small{color:var(--mute);font-size:11px;white-space:nowrap}
-.sel{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;margin-bottom:4px}
 [hidden]{display:none!important}
+/* celular e tablet: barra lateral vira faixa no topo */
+@media (max-width:900px){
+ main{padding:12px}.lay{flex-direction:column;gap:14px}
+ .side{width:100%;position:static;max-height:none;padding:8px;border-radius:14px}
+ .side .brand,.soonl,.soon{display:none}
+ .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.nav a{flex:none;padding:9px 12px;font-size:13.5px}
+ .grid2{grid-template-columns:1fr}.top h2{font-size:23px}.acao{min-height:100px;padding:14px}
+}
 </style>
 </head>
 <body>
-<header><img src="logo.webp" alt=""><h1>Painel do Cardápio</h1><a id="ver" class="btn sm sec" href="/" target="_blank" rel="noopener" hidden>Ver cardápio</a><button id="sair" hidden>Sair</button></header>
+<header><img src="logo.webp" alt="Santíssima"><h1>Painel do Cardápio</h1><a id="ver" class="hb" href="/" target="_blank" rel="noopener" hidden>Ver cardápio</a><button id="sair" class="hb" hidden>Sair</button></header>
 <main>
 <div id="msg" class="msg" hidden></div>
 
-<section id="vLogin" class="box" hidden>
+<section id="vLogin" class="box solo" hidden>
  <h2>Entrar</h2>
  <form id="fLogin"><label for="le">E-mail</label><input id="le" type="email" autocomplete="username" required>
  <label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password" required>
- <p><button class="btn">Entrar</button></p></form>
+ <p><button class="btn wide">Entrar</button></p></form>
  <p class="hint"><a href="#" id="aRec">Esqueci a senha do admin</a></p>
 </section>
 
-<section id="vSetup" class="box" hidden>
+<section id="vSetup" class="box solo" hidden>
  <h2 id="stTit">Ativar o painel</h2>
  <p class="hint" id="stTxt">Primeiro acesso. Use a chave de ativação (SETUP_TOKEN) configurada na Netlify e crie a senha do admin.</p>
  <form id="fSetup"><label for="sk">Chave de ativação</label><input id="sk" type="password" autocomplete="off" required>
@@ -74,88 +121,123 @@ textarea{min-height:64px}
 </section>
 
 <section id="vPainel" hidden>
- <nav class="nav" aria-label="Seções do painel">
-  <a href="#bAgora">Painel do dia</a>
-  <a href="#bCard">Cardápio <b id="nCard"></b></a>
-  <a href="#bEst">Estoque <b id="nEst"></b></a>
-  <a href="#bCaixa">Caixa <span class="dot" id="nCx"></span></a>
-  <a href="#bFat" id="nFat" hidden>Faturamento</a>
-  <a href="#bBai" id="nBai" hidden>Bairros e frete</a>
-  <a href="#bUsers" id="nUsr" hidden>Acessos</a>
- </nav>
+<div class="lay">
+ <aside class="side">
+  <div class="brand"><img src="logo.webp" alt="Santíssima Pasta &amp; Rizo"><span>ADMIN DO<br>CARDÁPIO</span></div>
+  <nav class="nav" aria-label="Seções do painel">
+   <a href="#bAgora" class="cur"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg><span class="lb">Painel do dia</span></a>
+   <a href="#bCard"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span class="lb">Cardápio</span><b id="nCard" class="ok"></b></a>
+   <a href="#bEst"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="lb">Estoque</span><b id="nEst"></b></a>
+   <a href="#bCaixa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M3 12h18"/></svg><span class="lb">Caixa</span><span class="dot" id="nCx"></span></a>
+   <a href="#bFat" id="nFat" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lb">Faturamento</span></a>
+   <a href="#bPed" id="nPed" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="lb">Pedidos</span></a>
+   <a href="#bBai" id="nBai" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="lb">Bairros e frete</span></a>
+   <a href="#bUsers" id="nUsr" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5M16 4a3.5 3.5 0 010 7M18 15c2 .7 3.3 2.3 4 5"/></svg><span class="lb">Acessos</span></a>
+   <a href="#bLog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lb">Histórico</span></a>
+  </nav>
+  <div class="soonl">EM BREVE</div>
+  <nav class="nav soon" aria-label="Próximos módulos">
+   <a href="#bSoon">Gestão fiscal</a><a href="#bSoon">Relatórios</a><a href="#bSoon">Edição do cardápio + link público</a><a href="#bSoon">CMV · fichas técnicas</a><a href="#bSoon">Insumos</a><a href="#bSoon">Redes sociais</a><a href="#bSoon">Integrações</a><a href="#bSoon">Disparo Zap</a>
+  </nav>
+ </aside>
 
- <div class="box agora" id="bAgora">
-  <div class="row"><h2 class="grow" style="margin:0">O que fazer agora</h2><span class="hint" style="color:#ecdccf" id="pend"></span></div>
-  <div class="tarefas" style="margin-top:10px">
-   <div class="tarefa"><div class="tt"><span class="n" id="t1n">1</span><span id="t1t">Abrir o caixa</span></div><p id="t1p"></p><a class="btn sm" href="#bCaixa" id="t1b">Abrir caixa</a></div>
-   <div class="tarefa"><div class="tt"><span class="n" id="t2n">2</span><span id="t2t">Lançar o estoque</span></div><p id="t2p"></p><a class="btn sm" href="#bEst">Lançar estoque</a></div>
-   <div class="tarefa"><div class="tt"><span class="n" id="t3n">!</span><span id="t3t"></span></div><p id="t3p">Confira se algum pode voltar hoje.</p><a class="btn sm" href="#bCard" id="t3b">Revisar pausados</a></div>
+ <div class="cont">
+  <div class="top" id="bAgora">
+   <div><p id="hoje"></p><h2>Painel do dia</h2></div>
+   <span class="pill" id="pill"><span class="dot" id="pillDot"></span><span id="pillTx">Caixa fechado</span></span>
   </div>
- </div>
 
- <div class="box" id="bKpi" hidden>
-  <div class="kpis">
+  <div class="acoes" aria-label="Ações rápidas">
+   <a class="acao c1" href="#bCaixa"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M3 12h18"/></svg><b id="qCx">Abrir caixa</b><small id="qCxS">Troco e responsável</small></a>
+   <a class="acao c2" href="#bEst"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><b>Lançar estoque</b><small id="qEstS"></small></a>
+   <a class="acao c3" href="#bCard" id="qPaus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><b>Pausar ou ativar</b><small id="qPausS"></small></a>
+   <button type="button" class="acao c4" id="qNovo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Novo item</b><small>Prato ou acompanhamento</small></button>
+   <a class="acao c5" href="/" target="_blank" rel="noopener"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg><b>Ver cardápio</b><small>Como o cliente vê</small></a>
+  </div>
+
+  <div class="box">
+   <div class="row"><h2 class="grow" style="margin:0">O que fazer agora</h2><span class="hint" id="pend"></span></div>
+   <div class="tarefas" style="margin-top:12px">
+    <div class="tarefa k1" id="tk1"><div class="tt"><span class="n" id="t1n">1</span><span id="t1t">Abrir o caixa</span></div><p id="t1p"></p><a class="btn sm" href="#bCaixa" id="t1b">Abrir caixa</a></div>
+    <div class="tarefa k2" id="tk2"><div class="tt"><span class="n" id="t2n">2</span><span id="t2t">Lançar o estoque</span></div><p id="t2p"></p><a class="btn sm" href="#bEst" id="t2b">Lançar estoque</a></div>
+    <div class="tarefa k3" id="tk3"><div class="tt"><span class="n" id="t3n">!</span><span id="t3t"></span></div><p id="t3p">Confira se algum pode voltar hoje.</p><a class="btn sm" href="#bCard" id="t3b">Revisar pausados</a></div>
+   </div>
+  </div>
+
+  <div class="kpis" id="bKpi" hidden>
    <div class="kpi"><span>Faturamento hoje · cardápio</span><b id="kTot">R$ 0,00</b></div>
-   <div class="kpi"><span>Pedidos hoje · cardápio</span><b id="kPed">0</b></div>
-   <div class="kpi"><span>Ticket médio</span><b id="kTic">R$ 0,00</b></div>
-   <div class="kpi"><span>No cardápio agora</span><b id="kDisp"></b></div>
+   <div class="kpi o"><span>Pedidos hoje · cardápio</span><b id="kPed">0</b></div>
+   <div class="kpi b"><span>Ticket médio</span><b id="kTic">R$ 0,00</b></div>
+   <div class="kpi r"><span>No cardápio agora</span><b id="kDisp"></b></div>
+  </div>
+
+  <div class="grid2">
+   <div class="box" id="bCaixa">
+    <div class="row"><h2 class="grow" style="margin:0">Caixa</h2><b id="cxSt" style="font-size:13.5px"></b></div>
+    <form id="fCxAbrir" hidden><div class="row"><div class="grow"><label for="cxTroco">Troco inicial (R$)</label><input id="cxTroco" inputmode="decimal" placeholder="0,00"></div><div class="grow"><label for="cxResp">Responsável</label><input id="cxResp" maxlength="60" placeholder="Nome"></div></div>
+     <p style="margin-bottom:0"><button class="btn wide">Abrir caixa</button></p></form>
+    <div id="cxAberto" hidden>
+     <p id="cxInfo" style="margin:10px 0"></p>
+     <form id="fCxMov" class="row"><select id="cxTipo" class="sel" style="max-width:160px"><option value="sangria">Sangria</option><option value="suprimento">Suprimento</option></select><input id="cxValor" class="grow" inputmode="decimal" placeholder="Valor (R$)" style="max-width:150px"><button class="btn sm orange">Registrar</button></form>
+     <div id="cxMovs" class="log" style="margin-top:8px"></div>
+     <p style="margin-bottom:0"><button type="button" class="btn ghost wide" id="cxFechar">Fechar caixa</button></p>
+    </div>
+   </div>
+
+   <div class="box" id="bFat" hidden>
+    <h2 style="margin:0">Faturamento do dia</h2>
+    <p class="hint">Somente pedidos feitos pelo cardápio digital (valor dos pratos, sem frete). WhatsApp e outros canais ficam na Central.</p>
+    <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi in"><span>Pedidos</span><b id="fPed">0</b></div><div class="kpi in"><span>Total</span><b id="fTot">R$ 0,00</b></div><div class="kpi in"><span>Ticket médio</span><b id="fTic">R$ 0,00</b></div></div>
+    <p class="hint" id="fPg"></p>
+   </div>
+  </div>
+
+  <div class="grid2">
+   <div class="box" id="bCard">
+    <div class="row"><h2 class="grow" style="margin:0">Cardápio de hoje</h2><button class="btn sm sec" id="tudo">Tudo disponível</button></div>
+    <div class="row" style="margin-top:10px"><div class="fil" role="group" aria-label="Filtrar"><button type="button" data-fl="todos" class="on">Todos</button><button type="button" data-fl="on">Ativos</button><button type="button" data-fl="off">Pausados</button></div></div>
+    <div class="chips"><span class="chip">Pratos</span><span class="chip">Acompanhamentos</span><span class="chip soon">Bebidas · em breve</span><span class="chip soon">Sobremesas · em breve</span><span class="chip soon">Combos · em breve</span></div>
+    <p class="hint">Verde = tem (aparece "Quero"). Cinza = não tem ("Indisponível hoje"). "Acabou hoje" volta sozinho amanhã. Muda no cardápio na hora.</p>
+    <p id="addWrap" hidden><button class="btn blue" id="add">+ Novo prato ou acompanhamento</button> <span class="hint" id="cont"></span></p>
+    <div id="lista"></div>
+   </div>
+
+   <div class="box" id="bEst">
+    <div class="row"><h2 class="grow" style="margin:0">Estoque do dia <span class="hint">(manual)</span></h2><b id="estSt" style="font-size:13.5px"></b></div>
+    <p class="hint">Porções prontas na abertura de cada item ativo. Salva ao sair do campo. Os pedidos do cardápio descontam do restante.</p>
+    <div class="estq" id="estq" style="margin-top:12px"></div>
+   </div>
+  </div>
+
+  <div class="box" id="bPed" hidden>
+   <div class="row"><h2 class="grow" style="margin:0">Pedidos do cardápio</h2><button class="btn sm sec" id="pAtu">Atualizar</button></div>
+   <p class="hint">Pedidos enviados pelo cardápio para o WhatsApp (valor só dos pratos, sem frete). Depois que o cliente pagar, clique em <b>Confirmar pedido</b>: a venda e o uso do saldo entram sozinhos na Fidelidade. Pedido desistido: Apagar.</p>
+   <div class="row"><label>De <input type="date" id="pDe"></label><label>Até <input type="date" id="pAte"></label><button class="btn sm" id="pCsv">Baixar CSV para a Fidelidade</button><button class="btn sm sec" id="pCentral" title="Total por dia e canal, para importar em Vendas na Central">Exportar p/ Central</button><label class="btn sm sec" style="cursor:pointer;margin:0">Importar histórico (CSV do CRM)<input type="file" id="pHist" accept=".csv,text/csv" hidden></label></div>
+   <p class="hint" id="pRes"></p>
+   <div id="peds" class="log"></div>
+  </div>
+
+  <div class="grid2">
+   <div class="box" id="bBai" hidden>
+    <h2 style="margin:0">Bairros e taxa de entrega</h2>
+    <p class="hint">O cliente escolhe o bairro no cardápio e o frete já soma no total. Taxa <b>0</b> = entrega grátis. Taxa <b>vazia</b> = "frete a confirmar" (a equipe responde). Quem não achar o bairro escolhe "Outro bairro".</p>
+    <div id="bais"></div>
+    <p class="row"><button type="button" class="btn sm sec" id="baiAdd">+ Bairro</button><button type="button" class="btn sm" id="baiSal">Salvar bairros</button></p>
+   </div>
+   <div class="box" id="bUsers" hidden>
+    <h2>Acessos</h2>
+    <p class="hint">A equipe liga e desliga pratos, abre o caixa e lança o estoque. Preço, texto, foto e faturamento só o admin.</p>
+    <div id="users"></div>
+    <form id="fUser" class="row" style="margin-top:10px"><input id="ue" class="grow" type="email" placeholder="e-mail da equipe" required><input id="up" class="grow" type="password" placeholder="senha (mín. 10)" minlength="10" autocomplete="new-password" required><button class="btn sm">Criar acesso</button></form>
+   </div>
+  </div>
+
+  <div class="grid2">
+   <div class="box" id="bLog"><h2>Histórico</h2><div id="log" class="log"></div></div>
+   <div class="box" id="bSoon"><h2>Em breve</h2><div class="chips"><span class="chip soon">Gestão fiscal</span><span class="chip soon">Relatórios</span><span class="chip soon">Edição do cardápio + link público</span><span class="chip soon">CMV · fichas técnicas</span><span class="chip soon">Insumos</span><span class="chip soon">Redes sociais</span><span class="chip soon">Integrações</span><span class="chip soon">Disparo Zap</span></div></div>
   </div>
  </div>
-
- <div class="box" id="bCaixa">
-  <div class="row"><h2 class="grow" style="margin:0">Caixa</h2><b id="cxSt" style="font-size:13px"></b></div>
-  <form id="fCxAbrir" hidden><div class="row"><div class="grow"><label for="cxTroco">Troco inicial (R$)</label><input id="cxTroco" inputmode="decimal" placeholder="0,00"></div><div class="grow"><label for="cxResp">Responsável</label><input id="cxResp" maxlength="60" placeholder="Nome"></div></div>
-   <p><button class="btn" style="width:100%">Abrir caixa</button></p></form>
-  <div id="cxAberto" hidden>
-   <p id="cxInfo" style="margin:6px 0"></p>
-   <form id="fCxMov" class="row"><select id="cxTipo" class="sel" style="max-width:150px"><option value="sangria">Sangria</option><option value="suprimento">Suprimento</option></select><input id="cxValor" class="grow" inputmode="decimal" placeholder="Valor (R$)" style="max-width:140px"><button class="btn sm sec">Registrar</button></form>
-   <div id="cxMovs" class="log" style="margin-top:6px"></div>
-   <p><button type="button" class="btn ghost" id="cxFechar">Fechar caixa</button></p>
-  </div>
- </div>
-
- <div class="box" id="bFat" hidden>
-  <h2 style="margin:0">Faturamento do dia</h2>
-  <p class="hint">Somente pedidos feitos pelo cardápio digital (valor dos pratos, sem frete). WhatsApp e outros canais ficam na Central.</p>
-  <div class="kpis" style="margin-top:8px"><div class="kpi"><span>Pedidos</span><b id="fPed">0</b></div><div class="kpi"><span>Total</span><b id="fTot">R$ 0,00</b></div><div class="kpi"><span>Ticket médio</span><b id="fTic">R$ 0,00</b></div></div>
-  <p class="hint" id="fPg"></p>
- </div>
-
- <div class="box" id="bCard">
-  <div class="row"><h2 class="grow" style="margin:0">Cardápio de hoje</h2><button class="btn sm sec" id="tudo">Tudo disponível</button></div>
-  <div class="row" style="margin-top:8px"><div class="fil" role="group" aria-label="Filtrar"><button type="button" data-fl="todos" class="on">Todos</button><button type="button" data-fl="on">Ativos</button><button type="button" data-fl="off">Pausados</button></div></div>
-  <div class="chips"><span class="chip">Pratos</span><span class="chip">Acompanhamentos</span><span class="chip soon">Bebidas · em breve</span><span class="chip soon">Sobremesas · em breve</span><span class="chip soon">Combos · em breve</span></div>
-  <p class="hint">Vermelho = tem (aparece "Quero"). Cinza = não tem ("Indisponível hoje"). "Acabou hoje" volta sozinho amanhã. Muda no cardápio na hora.</p>
-  <div id="lista"></div>
-  <p id="addWrap" hidden><button class="btn ghost" id="add">+ Novo prato ou acompanhamento</button> <span class="hint" id="cont"></span></p>
- </div>
-
- <div class="box" id="bEst">
-  <div class="row"><h2 class="grow" style="margin:0">Estoque do dia <span class="hint">(manual)</span></h2><b id="estSt" style="font-size:13px"></b></div>
-  <p class="hint">Porções prontas na abertura de cada item ativo. Salva ao sair do campo. Os pedidos do cardápio descontam do restante.</p>
-  <div class="estq" id="estq"></div>
- </div>
- <div class="box" id="bBai" hidden>
-  <h2 style="margin:0">Bairros e taxa de entrega</h2>
-  <p class="hint">O cliente escolhe o bairro no cardápio e o frete já soma no total. Taxa <b>0</b> = entrega grátis. Taxa <b>vazia</b> = "frete a confirmar" (a equipe responde). Quem não achar o bairro escolhe "Outro bairro".</p>
-  <div id="bais"></div>
-  <p class="row"><button type="button" class="btn sm sec" id="baiAdd">+ Bairro</button><button type="button" class="btn sm" id="baiSal">Salvar bairros</button></p>
- </div>
- <div class="box" id="bPed" hidden>
-  <div class="row"><h2 class="grow" style="margin:0">Pedidos do cardápio</h2><button class="btn sm sec" id="pAtu">Atualizar</button></div>
-  <p class="hint">Pedidos enviados pelo cardápio para o WhatsApp (valor só dos pratos, sem frete). Depois que o cliente pagar, clique em <b>Confirmar pedido</b>: a venda e o uso do saldo entram sozinhos na Fidelidade. Pedido desistido: Apagar.</p>
-  <div class="row"><label>De <input type="date" id="pDe"></label><label>Até <input type="date" id="pAte"></label><button class="btn sm" id="pCsv">Baixar CSV para a Fidelidade</button><button class="btn sm sec" id="pCentral" title="Total por dia e canal, para importar em Vendas na Central">Exportar p/ Central</button><label class="btn sm sec" style="cursor:pointer">Importar histórico (CSV do CRM)<input type="file" id="pHist" accept=".csv,text/csv" hidden></label></div>
-  <p class="hint" id="pRes"></p>
-  <div id="peds" class="log"></div>
- </div>
- <div class="box" id="bUsers" hidden>
-  <h2>Acessos</h2>
-  <p class="hint">A equipe só liga e desliga pratos. Preço, texto e foto só o admin muda.</p>
-  <div id="users"></div>
-  <form id="fUser" class="row" style="margin-top:8px"><input id="ue" class="grow" type="email" placeholder="e-mail da equipe" required><input id="up" class="grow" type="password" placeholder="senha (mín. 10)" minlength="10" autocomplete="new-password" required><button class="btn sm">Criar acesso</button></form>
- </div>
- <div class="box"><h2>Histórico</h2><div id="log" class="log"></div></div>
- <div class="box"><h2>Em breve</h2><div class="chips"><span class="chip soon">Gestão fiscal</span><span class="chip soon">Relatórios</span><span class="chip soon">Edição do cardápio + link público</span><span class="chip soon">CMV · fichas técnicas</span><span class="chip soon">Insumos</span><span class="chip soon">Redes sociais</span><span class="chip soon">Integrações</span><span class="chip soon">Disparo Zap</span></div></div>
+</div>
 </section>
 </main>
 <script src="admin.js"></script>
