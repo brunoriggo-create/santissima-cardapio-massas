@@ -19,7 +19,12 @@ O painel é quem manda no cardápio. Tudo o que muda lá aparece na hora no card
 - editar nome, preço, peso, descrição e foto (a foto é reduzida no celular antes de subir);
 - ligar e desligar a **Novidade da Semana**, que sempre aparece em primeiro;
 - novo prato (até 24, incluindo bebidas), subir e descer na lista, remover;
-- acessos de **equipe**, que só ligam e desligam pratos;
+- **Painel do dia** no topo: "O que fazer agora" (abrir caixa, lançar estoque, revisar pausados), atalhos por seção e números do dia;
+- **Caixa**: abrir com troco e responsável, sangria/suprimento e fechar (um registro por dia);
+- **Estoque do dia (manual)**: porções por item ativo; os pedidos do cardápio descontam do restante; zera no dia seguinte;
+- **Faturamento do dia**: só pedidos feitos pelo cardápio (pratos, sem frete), com Pix e cartão. WhatsApp e outros canais ficam na Central;
+- filtros Todos / Ativos / Pausados e tipo **Prato** ou **Acompanhamento** (Bebidas, Sobremesas e Combos virão depois);
+- acessos de **equipe**, que ligam e desligam pratos, abrem o caixa e lançam estoque (sem ver faturamento);
 - histórico de quem mudou o quê.
 
 Os dados ficam no Netlify Blobs (loja `santissima-cardapio-v1`). Nenhum dado de cliente é guardado.

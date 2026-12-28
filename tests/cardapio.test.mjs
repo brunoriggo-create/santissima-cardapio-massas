@@ -153,3 +153,29 @@ test('importa histórico do CRM sem duplicar e sem mandar para a Fidelidade',asy
  r=await call({action:'importar-historico',lista});assert.equal(r.body.add,0);assert.equal(r.body.rep,2);
  const l=(await call({action:'pedidos'})).body.pedidos;assert.equal(l.length,2);assert.equal(l.find(p=>p.nome==='Ana').fone,'7194017844');assert.equal(l[0].conf.st,'historico');
 });
+
+test('painel do dia: caixa, estoque manual e faturamento só do cardápio',async()=>{const {call,setNow}=setup();
+ await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ let v=(await call({action:'ver'})).body;const p0=v.menu.pratos.find(p=>p.tem);
+ let d=(await call({action:'dia'})).body;assert.equal(d.caixa.aberto,false);assert.equal(d.fat.pedidos,0);
+ assert.equal((await call({action:'caixa',op:'fechar'})).status,409);
+ d=(await call({action:'caixa',op:'abrir',troco:'50,00',responsavel:'Bruno'})).body;assert.equal(d.caixa.aberto,true);assert.equal(d.caixa.troco,50);
+ assert.equal((await call({action:'caixa',op:'abrir'})).status,409);
+ d=(await call({action:'caixa',op:'mov',tipo:'sangria',valor:'20'})).body;assert.equal(d.caixa.movs.length,1);
+ d=(await call({action:'estoque',id:p0.id,qtd:10})).body;assert.equal(d.estoque[p0.id],10);
+ assert.equal((await call({action:'estoque',id:p0.id,qtd:5000})).status,400);
+ await call({action:'pedido',nome:'Ana',fone:'71999998888',bairro:'Pituba',rua:'R',pg:'cc',itens:[{nome:p0.nome,qtd:2}]},'cli');
+ await call({action:'importar-historico',lista:[{data:'2026-12-04',ref:'x1',valor:'100',nome:'Hist'}]});
+ d=(await call({action:'dia'})).body;assert.equal(d.fat.pedidos,1);assert.equal(d.fat.total,p0.preco*2);assert.equal(d.fat.cartao,p0.preco*2);assert.equal(d.fat.pix,0);assert.equal(d.vendidos[p0.nome],2);
+ d=(await call({action:'caixa',op:'fechar'})).body;assert.equal(d.caixa.aberto,false);
+ setNow(Date.parse('2026-12-05T15:00:00Z'));d=(await call({action:'dia'})).body;assert.equal(d.caixa.aberto,false);assert.deepEqual(d.estoque,{});assert.equal(d.fat.pedidos,0);
+});
+
+test('equipe abre caixa e lança estoque, mas não vê faturamento; acompanhamento salvo com tipo',async()=>{const {call,pub}=setup();
+ await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ await call({action:'add-user',email:'eq@x.com',password:'senha-equipe-1'});
+ await call({action:'login',email:'eq@x.com',password:'senha-equipe-1'},'eq');
+ const d=(await call({action:'caixa',op:'abrir',troco:'0'},'eq')).body;assert.equal(d.caixa.aberto,true);assert.equal(d.fat,null);
+ assert.equal((await call({action:'salvar',id:'novo',nome:'Pão de alho',preco:'8',tipo:'acompanhamento'})).status,200);
+ const m=await pub();const a=m.pratos.find(p=>p.nome==='Pão de alho');assert.equal(a.tipo,'acompanhamento');assert.equal(m.pratos[0].tipo,'prato');
+});
