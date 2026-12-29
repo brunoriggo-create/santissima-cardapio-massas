@@ -27,7 +27,7 @@ main{padding:20px}
 .nav a svg{flex:none}.nav a .lb{flex:1}.nav a b{font-size:12px;font-weight:800;color:var(--red);background:#fbe7ea;border-radius:999px;padding:2px 8px}.nav a b.ok{color:var(--teal2);background:#e4f1ee}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--red)}.dot.ok{background:var(--ok)}
 .soonl{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--mute);padding:16px 12px 6px}
-.soon a{font-weight:500;color:var(--mute);font-size:13.5px;padding:8px 12px}
+.nav .soon-item,.nav .soon-item:visited{font-family:inherit;font-size:13.5px;font-weight:500;color:var(--mute);text-decoration:none;padding:8px 12px}
 .cont{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;align-items:start}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -138,7 +138,7 @@ textarea{min-height:70px}
   </nav>
   <div class="soonl">EM BREVE</div>
   <nav class="nav soon" aria-label="Próximos módulos">
-   <a href="#bSoon">Gestão fiscal</a><a href="#bSoon">Relatórios</a><a href="#bSoon">Fichas técnicas</a><a href="#bSoon">Insumos</a><a href="https://fidelidade.santissimapasta.com.br" target="_blank" rel="noopener">Gestão Fidelidade</a><a href="#bSoon">Redes sociais</a><a href="#bSoon">Integrações</a><a href="#bSoon">Disparo Zap</a>
+   <a class="soon-item" href="#bSoon">Gestão Fiscal</a><a class="soon-item" href="#bSoon">Relatórios</a><a class="soon-item" href="#bSoon">Fichas Técnicas</a><a class="soon-item" href="#bSoon">Insumos</a><a class="soon-item" href="https://fidelidade.santissimapasta.com.br" target="_blank" rel="noopener">Gestão Fidelidade</a><a class="soon-item" href="#bSoon">Redes Sociais</a><a class="soon-item" href="#bSoon">Integrações</a><a class="soon-item" href="#bSoon">Disparo Zap</a>
   </nav>
  </aside>
 
@@ -235,7 +235,7 @@ textarea{min-height:70px}
 
   <div class="grid2">
    <div class="box" id="bLog"><h2>Histórico</h2><div id="log" class="log"></div></div>
-   <div class="box" id="bSoon"><h2>Em breve</h2><div class="chips"><span class="chip soon">Gestão fiscal</span><span class="chip soon">Relatórios</span><span class="chip soon">Fichas técnicas</span><span class="chip soon">Insumos</span><a class="chip soon" href="https://fidelidade.santissimapasta.com.br" target="_blank" rel="noopener" style="text-decoration:none">Gestão Fidelidade ↗</a><span class="chip soon">Redes sociais</span><span class="chip soon">Integrações</span><span class="chip soon">Disparo Zap</span></div></div>
+   <div class="box" id="bSoon"><h2>Em breve</h2><div class="chips"><span class="chip soon">Gestão Fiscal</span><span class="chip soon">Relatórios</span><span class="chip soon">Fichas Técnicas</span><span class="chip soon">Insumos</span><a class="chip soon" href="https://fidelidade.santissimapasta.com.br" target="_blank" rel="noopener" style="text-decoration:none">Gestão Fidelidade ↗</a><span class="chip soon">Redes Sociais</span><span class="chip soon">Integrações</span><span class="chip soon">Disparo Zap</span></div></div>
   </div>
  </div>
 </div>
