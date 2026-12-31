@@ -179,3 +179,17 @@ test('equipe abre caixa e lança estoque, mas não vê faturamento; acompanhamen
  assert.equal((await call({action:'salvar',id:'novo',nome:'Pão de alho',preco:'8',tipo:'acompanhamento'})).status,200);
  const m=await pub();const a=m.pratos.find(p=>p.nome==='Pão de alho');assert.equal(a.tipo,'acompanhamento');assert.equal(m.pratos[0].tipo,'prato');
 });
+
+test('bebida e sobremesa salvas com tipo; banner padrão, desligado e imagem própria (só admin)',async()=>{const {call,pub}=setup();
+ await call({action:'setup',setupToken:'s'.repeat(40),password:'senha-forte-1'});
+ assert.equal((await call({action:'salvar',id:'novo',nome:'Coca-Cola lata',preco:'6',tipo:'bebida'})).status,200);
+ assert.equal((await call({action:'salvar',id:'novo',nome:'Mousse de Limão',preco:'7',tipo:'sobremesa'})).status,200);
+ let m=await pub();assert.equal(m.pratos.find(p=>p.nome==='Coca-Cola lata').tipo,'bebida');assert.equal(m.pratos.find(p=>p.nome==='Mousse de Limão').tipo,'sobremesa');
+ assert.deepEqual(m.banner,{ativo:true,foto:'/banner.webp'});
+ assert.equal((await call({action:'banner',modo:'off'})).status,200);m=await pub();assert.equal(m.banner.ativo,false);
+ assert.equal((await call({action:'banner',modo:'foto'})).status,400);
+ const png='data:image/png;base64,'+Buffer.from('fake-png').toString('base64');
+ assert.equal((await call({action:'banner',modo:'foto',data:png})).status,200);m=await pub();assert.equal(m.banner.ativo,true);assert.match(m.banner.foto,/^\/api\/cardapio\/foto\/f[a-f0-9]{10}$/);
+ await call({action:'add-user',email:'eq@x.com',password:'senha-equipe-1'});await call({action:'login',email:'eq@x.com',password:'senha-equipe-1'},'eq');
+ assert.equal((await call({action:'banner',modo:'off'},'eq')).status,403);
+});
