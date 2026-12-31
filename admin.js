@@ -93,7 +93,7 @@ function desenha(){
  const vis=p=>FIL==='todos'||(FIL==='on'?p.tem:!p.tem);
  $('lista').innerHTML=(aberto==='novo'?`<div class="item">${form({id:'novo',nome:'',preco:'',peso_g:0,descricao:''})}</div>`:'')+(m.semSlot||!vis(m.novidade)?'':linha(m.novidade))+(m.pratos.filter(vis).map(linha).join('')||(FIL==='off'?'<p class="hint">Nenhum item pausado.</p>':''));
  $('addWrap').hidden=!adm;$('add').disabled=m.pratos.length>=V.max;$('cont').textContent=`${m.pratos.length} de ${V.max} pratos`;
- $('bUsers').hidden=!adm;$('bPed').hidden=!adm;$('bBai').hidden=!adm;if(adm&&!baiEd)baiDesenha(V.bairros||[]);if(adm&&!pedOk){pedOk=true;pedCarrega()}
+ $('bUsers').hidden=!adm;$('bPed').hidden=!adm;$('bBai').hidden=!adm;$('bBan').hidden=!adm;if(adm&&!banEd)banDesenha(V.banner||{modo:'padrao'});if(adm&&!baiEd)baiDesenha(V.bairros||[]);if(adm&&!pedOk){pedOk=true;pedCarrega()}
  $('users').innerHTML=V.users.map(u=>`<div class="row" style="padding:4px 0"><span class="grow">${esc(u.email)} · ${u.role==='admin'?'admin':'equipe'}</span>${u.role==='admin'?'':`<button class="btn sm ghost" data-du="${u.id}">Remover</button>`}</div>`).join('');
  document.querySelectorAll('[data-fl]').forEach(b=>{b.classList.toggle('on',b.dataset.fl===FIL);b.setAttribute('aria-pressed',b.dataset.fl===FIL)});
  diaDesenha();
@@ -101,6 +101,19 @@ function desenha(){
 }
 const acha=pid=>pid==='novidade'?V.menu.novidade:V.menu.pratos.find(x=>x.id===pid);
 async function faz(action,data,okMsg){try{V=await api(action,data);desenha();if(okMsg)aviso(okMsg,'ok')}catch(e){aviso(e.message)}}
+
+// Banner do topo: colagem padrão, imagem própria (16:9, 1280 x 720) ou desligado.
+let banEd=false,banData='';
+function banDesenha(b){document.querySelectorAll('input[name=banModo]').forEach(r=>r.checked=r.value===b.modo);$('banArq').hidden=b.modo!=='foto';
+ const src=b.modo==='foto'&&b.foto?b.foto:b.modo==='padrao'?'/banner.webp':'';$('banPrev').hidden=!src;if(src)$('banPrev').src=src}
+function reduzBanner(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const W=1280,H=720,r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0c1f1b';x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(img.src);
+ let d=c.toDataURL('image/webp',0.8);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.82);ok(d)};img.onerror=()=>no(new Error('Não consegui abrir essa imagem.'));img.src=URL.createObjectURL(file)})}
+document.addEventListener('change',async e=>{if(e.target.name==='banModo'){banEd=true;$('banArq').hidden=e.target.value!=='foto';const src=e.target.value==='padrao'?'/banner.webp':e.target.value==='foto'?(banData||V.banner?.foto||''):'';$('banPrev').hidden=!src;if(src)$('banPrev').src=src}
+ if(e.target.id==='banFile'){const f=e.target.files?.[0];if(!f)return;banEd=true;try{banData=await reduzBanner(f);$('banPrev').src=banData;$('banPrev').hidden=false}catch(err){aviso(err.message)}}});
+$('banSal').addEventListener('click',async()=>{const modo=document.querySelector('input[name=banModo]:checked')?.value;if(!modo)return aviso('Escolha como o banner aparece.');
+ const btn=$('banSal');btn.disabled=true;btn.textContent=banData&&modo==='foto'?'Enviando imagem…':'Salvando…';
+ try{V=await api('banner',{modo,...(modo==='foto'&&banData?{data:banData}:{})});banEd=false;banData='';$('banFile').value='';desenha();aviso('Banner salvo.','ok')}catch(err){aviso(err.message)}finally{btn.disabled=false;btn.textContent='Salvar banner'}});
 
 // Reduz a foto no celular: recorte 4:3, 720 x 540, WEBP (ou JPEG se o navegador não gerar WEBP).
 function reduz(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const W=720,H=540,r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;

@@ -42,8 +42,9 @@ header b{display:block;font-size:17px;line-height:1.1}header small{color:var(--m
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .tag{display:inline-block;font-size:13px;font-weight:600;color:#1b1206;background:var(--gold);padding:4px 12px;border-radius:99px}
 .tag.fg{display:inline-flex;align-items:center;gap:6px;color:#fff;background:var(--red)}.tag.fg svg{width:18px;height:1.5em;flex:none}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:balance}
+h1{font-size:clamp(26px,5.4vw,40px);line-height:1.05;margin:16px 0 4px;text-wrap:balance}
 .lead{color:var(--mute);margin:0 0 18px;max-width:36em}
+.ban{margin:16px 0 0;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);background:#0c1f1b}.ban[hidden],.tags[hidden]{display:none}.ban img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .ig{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--gold);font-size:13px;font-weight:600;text-decoration:none}.ig svg{width:20px;height:20px;flex:none}.ig:hover{text-decoration:underline}.ig:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -51,6 +52,7 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 <body>
 <div class="wrap">
 <header><img src="logo.webp" alt="Santíssima Pasta & Rizo"><div><b>Santíssima Pasta</b><small>Unidade Pituba - Salvador</small></div><a class="ig" href="https://www.instagram.com/feittonahora/" target="_blank" rel="noopener" aria-label="Instagram @feittonahora (abre em nova aba)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg>@feittonahora</a></header>
+<div class="ban" id="ban" hidden><img id="banImg" alt="Santíssima: massas e lasanhas feitas na hora, frete grátis na Pituba" width="1280" height="720"></div>
 <div class="tags"><span class="tag">Preço de grupo</span><span class="tag fg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="19.5" cy="18" r="2.5"/><path d="M14.5 4H17l2.5 11.5M18 9c0 5-2 9-5 9H8.5M2 16.5C2 13.5 4 12 6.5 12H12v6"/><path d="M2 4h7v5H2z" fill="currentColor"/></svg>Frete grátis na Pituba</span></div>
 <h1>Escolha seus pratos</h1>
 <p class="lead">Toque em "Quero" e ajuste a quantidade. O total soma na hora e o pedido vai pronto para o nosso WhatsApp.</p>
@@ -206,7 +208,7 @@ $('cta').addEventListener('click',e=>{
   if(gaOn)gtag('event','pedido_whatsapp',{currency:'BRL',value:P.reduce((s,p,i)=>s+p.preco*Q[i],0),pratos:n,cardapio:'massas',bairro:bNome().slice(0,40)});
   metaLead();
 });
-fetch('/api/cardapio',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('pratos.json',{cache:'no-store'}).then(r=>r.json())).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);BA=Array.isArray(d.bairros)?d.bairros:[];opBairros();if(BA0){$('fb').value=BA0;if($('fb').value!==BA0)$('fb').value='';$('fbol').hidden=$('fb').value!=='__outro'}draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
+fetch('/api/cardapio',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('pratos.json',{cache:'no-store'}).then(r=>r.json())).then(d=>{const n=d.novidade_da_semana;P=(n&&n.ativo&&n.nome&&n.preco>0?[{...n,nv:true}]:[]).concat(d.pratos);Q=P.map(()=>0);BA=Array.isArray(d.bairros)?d.bairros:[];{const bn=d.banner||{ativo:true,foto:'/banner.webp'};if(bn.ativo&&bn.foto){$('banImg').src=bn.foto;$('ban').hidden=false;document.querySelector('.tags').hidden=true}}opBairros();if(BA0){$('fb').value=BA0;if($('fb').value!==BA0)$('fb').value='';$('fbol').hidden=$('fb').value!=='__outro'}draw();render()}).catch(()=>{$('grid').innerHTML='<p style="color:var(--mute)">Não conseguimos carregar o cardápio. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'});
 render();
 }
 </script>

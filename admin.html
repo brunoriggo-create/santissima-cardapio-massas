@@ -218,6 +218,19 @@ textarea{min-height:70px}
    <div id="peds" class="log"></div>
   </div>
 
+  <div class="box" id="bBan" hidden>
+   <h2 style="margin:0">Banner do topo do cardápio</h2>
+   <p class="hint">Aparece no alto do cardápio, acima dos pratos. Use só arte com foto real dos pratos. Formato largo (16:9), por exemplo 1280 x 720; a imagem é ajustada sozinha.</p>
+   <img id="banPrev" alt="Prévia do banner" style="display:block;width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#0c1f1b;margin:8px 0">
+   <div class="row" style="flex-wrap:wrap;gap:12px;margin:6px 0">
+    <label><input type="radio" name="banModo" value="padrao"> Colagem padrão (fotos dos pratos)</label>
+    <label><input type="radio" name="banModo" value="foto"> Minha imagem</label>
+    <label><input type="radio" name="banModo" value="off"> Sem banner</label>
+   </div>
+   <label id="banArq">Imagem do banner <input type="file" id="banFile" accept="image/*"></label>
+   <p class="row"><button type="button" class="btn sm" id="banSal">Salvar banner</button></p>
+  </div>
+
   <div class="grid2">
    <div class="box" id="bBai" hidden>
     <h2 style="margin:0">Bairros e taxa de entrega</h2>
