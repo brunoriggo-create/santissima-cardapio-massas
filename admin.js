@@ -66,7 +66,7 @@ function linha(p){
  const tog=`<button class="tog ${p.tem?'on':'off'}" data-t="${p.id}">${p.tem?'Tem':'Não tem'}</button>`;
  return`<div class="item${p.tem?'':' off'}">${foto}<div>
  ${nv?`<span class="badge">DESTAQUE DO TOPO: ${({novidade:'NOVIDADE DA SEMANA',oferta:'OFERTA',destaque:'DESTAQUE'})[p.selo||'novidade']} · ${p.ativo?'ligado':'desligado'}</span>`:''}
- <div class="row"><div class="grow"><div class="nm">${esc(p.nome||'(sem nome)')}${estado}${p.tipo==='acompanhamento'?' <span class="tag">Acompanhamento</span>':''}${!nv&&p.selo?` <span class="tag">${({novidade:'Novidade',oferta:'Oferta',destaque:'Destaque'})[p.selo]||''}</span>`:''}</div><div class="pr">${brl(p.preco)}${p.peso_g?' · '+p.peso_g+' g':''}</div></div>${tog}</div>
+ <div class="row"><div class="grow"><div class="nm">${esc(p.nome||'(sem nome)')}${estado}${({acompanhamento:'Acompanhamento',bebida:'Bebida',sobremesa:'Sobremesa'})[p.tipo]?` <span class="tag">${({acompanhamento:'Acompanhamento',bebida:'Bebida',sobremesa:'Sobremesa'})[p.tipo]}</span>`:''}${!nv&&p.selo?` <span class="tag">${({novidade:'Novidade',oferta:'Oferta',destaque:'Destaque'})[p.selo]||''}</span>`:''}</div><div class="pr">${brl(p.preco)}${p.peso_g?' · '+p.peso_g+' g':''}</div></div>${tog}</div>
  <div class="acts">${p.tem?`<button class="btn sm sec" data-h="${p.id}">Acabou hoje</button>`:''}
  ${adm?`<button class="btn sm sec" data-e="${p.id}">Editar</button>`:''}
  ${adm&&nv?`<button class="btn sm sec" data-nv="${p.ativo?0:1}">${p.ativo?'Desligar destaque':'Ligar destaque'}</button>`:''}
@@ -76,7 +76,7 @@ function linha(p){
 function form(p){
  const nv=p.id==='novidade';
  return`<form class="edit" data-f="${p.id}">
- ${nv?'':`<label>Tipo</label><select name="tipo" class="sel"><option value="prato"${p.tipo!=='acompanhamento'?' selected':''}>Prato</option><option value="acompanhamento"${p.tipo==='acompanhamento'?' selected':''}>Acompanhamento</option></select>`}
+ ${nv?'':`<label>Tipo</label><select name="tipo" class="sel">${[['prato','Prato'],['acompanhamento','Acompanhamento'],['bebida','Bebida'],['sobremesa','Sobremesa']].map(([v,t])=>`<option value="${v}"${(p.tipo||'prato')===v?' selected':''}>${t}</option>`).join('')}</select>`}
  <label>Nome</label><input name="nome" value="${esc(p.nome)}" maxlength="60" required>
  <div class="row"><div class="grow"><label>Preço (R$)</label><input name="preco" inputmode="decimal" value="${p.preco?String(p.preco).replace('.',','):''}" required></div>
  <div class="grow"><label>Peso em gramas (0 = não mostra)</label><input name="peso_g" inputmode="numeric" value="${p.peso_g||0}"></div></div>

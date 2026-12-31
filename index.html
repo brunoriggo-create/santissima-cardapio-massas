@@ -56,25 +56,30 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 <p class="lead">Toque em "Quero" e ajuste a quantidade. O total soma na hora e o pedido vai pronto para o nosso WhatsApp.</p>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
-.pt{background:var(--bg2);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s}
+/* Lista compacta: foto à esquerda, nome, descrição e preço à direita; botão no canto. Menos rolagem no celular. */
+.cat{margin:22px 0 10px;font-size:20px;line-height:1.2;display:flex;align-items:center;gap:10px}.cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.pt{background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;align-items:stretch;transition:border-color .2s}
 .pt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.pt .ph{aspect-ratio:4/3;background:#f6eadb}.pt .ph img{display:block;width:100%;height:100%;object-fit:cover}
-.pt .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.pt h3{margin:0;font-size:17px;line-height:1.2}
-.pt p{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
-.pt .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
-.pt .pr{font-weight:800;color:var(--gold);font-size:18px;white-space:nowrap}.pt .pr small{display:block;font-weight:500;color:var(--mute);font-size:12px}
-.add{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--red);color:#fff;font:700 15px Poppins,sans-serif;cursor:pointer}
-.qty{display:flex;align-items:center;gap:6px}.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:700 20px Poppins,sans-serif;cursor:pointer}
-.qty b{min-width:26px;text-align:center;font-size:18px}
-.pt.nv.s-oferta{border-color:#E3B341;box-shadow:0 0 0 2px #E3B341}.pt.nv.s-destaque{border-color:#128C4A;box-shadow:0 0 0 2px #128C4A}.bdg.s-oferta{background:#E3B341!important;color:#1b1b1b!important}.bdg.s-destaque{background:#128C4A!important}.pt:not(.nv) .bdg{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--red);padding:2px 9px;border-radius:99px;margin-bottom:4px}.pt.nv{border-color:var(--red);box-shadow:0 0 0 2px var(--red);grid-column:1/-1}.pt.nv .bdg{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--red);padding:3px 10px;border-radius:99px}
-@media(min-width:700px){.pt.nv{flex-direction:row}.pt.nv .ph{flex:0 0 46%;aspect-ratio:auto;min-height:300px}}
-.pt .ph.vz{display:grid;place-items:center;background:linear-gradient(135deg,#C4243E,#8f1a2d);padding:24px;min-height:240px}.lsg{width:min(44vw,170px);aspect-ratio:1;transform:rotate(45deg);background:#FFD23F;border:6px solid #111;border-radius:14px;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.35)}.lsg span{transform:rotate(-45deg);color:#111;font-weight:800;font-size:clamp(17px,4.2vw,22px);line-height:1.1;text-align:center;max-width:130%;padding:0 6px}
-.add.off{background:#5d6b67;color:#d6dfdc;cursor:not-allowed}.pt.na .ph img{filter:grayscale(1);opacity:.55}.pt.na h3,.pt.na .pr{opacity:.6}
+.pt .ph{flex:0 0 118px;background:#f6eadb;position:relative}.pt .ph img{display:block;width:100%;height:100%;min-height:118px;object-fit:cover}
+.pt .bd{padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pt h3{margin:0;font-size:16px;line-height:1.2}
+.pt p{margin:0;color:var(--mute);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pt p.full{-webkit-line-clamp:unset;display:block}
+.pt .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
+.pt .pr{font-weight:800;color:var(--gold);font-size:17px;white-space:nowrap;line-height:1.1}.pt .pr small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.add{min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--red);color:#fff;font:700 14px Poppins,sans-serif;cursor:pointer}
+.qty{display:flex;align-items:center;gap:4px;background:var(--chip);border:1px solid var(--gold);border-radius:99px;padding:2px}.qty button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--ink);font:700 20px Poppins,sans-serif;cursor:pointer}
+.qty b{min-width:22px;text-align:center;font-size:16px}
+.bdg{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.03em;color:#fff;background:var(--red);padding:2px 8px;border-radius:99px}
+.bdg.s-oferta{background:#E3B341;color:#1b1b1b}.bdg.s-destaque{background:#128C4A}
+.pt.nv{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}.pt.nv.s-oferta{border-color:#E3B341;box-shadow:0 0 0 1px #E3B341}.pt.nv.s-destaque{border-color:#128C4A;box-shadow:0 0 0 1px #128C4A}
+.pt .ph.vz{display:grid;place-items:center;background:linear-gradient(135deg,#C4243E,#8f1a2d);padding:8px}.lsg{width:64px;aspect-ratio:1;transform:rotate(45deg);background:#FFD23F;border:3px solid #111;border-radius:8px;display:grid;place-items:center}.lsg span{transform:rotate(-45deg);color:#111;font-weight:800;font-size:10px;line-height:1.05;text-align:center;max-width:130%;padding:0 2px}
+@media(max-width:380px){.pt .ph{flex-basis:96px}.pt .ph img{min-height:104px}.add{padding:0 12px}}
 .add:focus-visible,.qty button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
-<section class="grid" id="grid"></section>
+<div id="grid"></div>
 
 <style>
 .ent{margin-top:26px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px}
@@ -105,7 +110,7 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 6px;text-wrap:b
 <label>Rua e número *<input id="fr" autocomplete="street-address" maxlength="120" placeholder="Ex.: Rua Ceará, 120"></label>
 <label>Complemento e ponto de referência (opcional)<input id="fc" maxlength="120" placeholder="Apto, bloco, portaria, referência"></label></div>
 <p class="pgt">Forma de pagamento *</p><div class="pg" role="radiogroup"><label><input type="radio" name="pg" value="pix" checked> Pix</label><label><input type="radio" name="pg" value="cc"> Cartão de crédito</label></div><p class="frt" id="ccx" hidden>Enviamos pelo WhatsApp um link seguro para pagar no cartão, com o valor final.</p><div class="pxk" id="pxk"><span>Pix (chave telefone): <b>(71) 98156-8965</b></span><button type="button" id="pxc">Copiar chave</button></div><div class="fidl"><label class="cdk"><input type="checkbox" id="fu"> Quero usar meu saldo da Fidelidade Santíssima</label><button type="button" class="cmf" id="cmf" aria-expanded="false" aria-controls="cmx">Como funciona?</button></div><div class="cmx" id="cmx" hidden>Você ganha 2% de volta em cada pedido pelo cardápio ou WhatsApp. No cadastro, ganha R$ 10,00 de boas-vindas, liberados 48 horas depois, para usar num pedido pelo cardápio. Para usar seu saldo, marque esta opção antes de enviar o pedido: o desconto é confirmado pela nossa equipe no WhatsApp. Ainda não tem cadastro? É rapidinho: <a href="https://fidelidade.santissimapasta.com.br" target="_blank" rel="noopener">fidelidade.santissimapasta.com.br</a></div><div id="fux" hidden><p class="frt" style="margin-top:6px">Digite a senha da Fidelidade (a mesma do site) para ver o saldo e já descontar do total.</p><div class="g2" style="align-items:end"><label>Senha da Fidelidade<input id="fpin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><button type="button" id="fver" class="fbt">Ver meu saldo</button></div><p class="frt frt-a" id="fres" hidden></p><p class="frt">Ainda não participa? <a href="https://fidelidade.santissimapasta.com.br/" target="_blank" rel="noopener">Cadastre-se aqui</a>.</p></div><p class="frt frt-a" id="frt"><b>O frete não está incluído no total.</b> Calculamos pelo seu endereço e informamos o valor pelo WhatsApp antes do pagamento.</p><div class="rsm" id="rsm" hidden></div></section>
-<p style="color:var(--mute);font-size:13px;margin:16px 0 0">Fotos ilustrativas do prato. Se algum prato estiver em falta, avisamos na conversa.</p>
+<p style="color:var(--mute);font-size:13px;margin:16px 0 0">Fotos ilustrativas do prato. Aparecem só os pratos disponíveis hoje.</p>
 </div>
 
 <style>
@@ -132,8 +137,17 @@ const WA='5571981568965';
 let P=[],FID=null,DSC=0,BA=[],BA0='';
 let Q=[];const $=id=>document.getElementById(id),brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function card(p,i){const ok=p.disponivel!==false;return`<article class="pt${Q[i]?' on':''}${ok?'':' na'}${p.nv?' nv s-'+(p.selo||'novidade'):''}">${p.foto?`<div class="ph"><img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy"></div>`:`<div class="ph vz"><span class="lsg"><span>${esc(p.nome)}</span></span></div>`}<div class="bd">${(()=>{const sl=p.selo||(p.nv?'novidade':'');if(!sl)return'';const t={novidade:p.nv?'NOVIDADE DA SEMANA':'NOVIDADE',oferta:'OFERTA',destaque:'DESTAQUE'}[sl];return t?`<span class="bdg s-${sl}">${t}</span>`:''})()}<h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><div class="ft"><span class="pr">${brl(p.preco)}${p.peso_g?`<small>${p.peso_g} g</small>`:''}</span>${!ok?`<button type="button" class="add off" disabled>Indisponível hoje</button>`:Q[i]?`<span class="qty"><button type="button" data-m="${i}" aria-label="Tirar um ${esc(p.nome)}">−</button><b>${Q[i]}</b><button type="button" data-p="${i}" aria-label="Mais um ${esc(p.nome)}">+</button></span>`:`<button type="button" class="add" data-p="${i}">Quero</button>`}</div></div></article>`}
-function draw(){$('grid').innerHTML=P.map(card).join('')}
+function selo(p){const sl=p.selo||(p.nv?'novidade':'');if(!sl)return'';const t={novidade:p.nv?'NOVIDADE DA SEMANA':'NOVIDADE',oferta:'OFERTA',destaque:'DESTAQUE'}[sl];return t?`<span class="bdg s-${sl}">${t}</span>`:''}
+function card(p,i){return`<article class="pt${Q[i]?' on':''}${p.nv?' nv s-'+(p.selo||'novidade'):''}">${p.foto?`<div class="ph"><img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy"></div>`:`<div class="ph vz"><span class="lsg"><span>${esc(p.nome)}</span></span></div>`}<div class="bd">${selo(p)}<h3>${esc(p.nome)}</h3>${p.descricao?`<p data-d="${i}" title="Toque para ler tudo">${esc(p.descricao)}</p>`:''}<div class="ft"><span class="pr">${brl(p.preco)}${p.peso_g?`<small>${p.peso_g} g</small>`:''}</span>${Q[i]?`<span class="qty"><button type="button" data-m="${i}" aria-label="Tirar um ${esc(p.nome)}">−</button><b>${Q[i]}</b><button type="button" data-p="${i}" aria-label="Mais um ${esc(p.nome)}">+</button></span>`:`<button type="button" class="add" data-p="${i}">Quero</button>`}</div></div></article>`}
+// Categorias para o cliente: Destaque (novidade da semana e pratos com selo), Pratos (do menor para o maior preço), Bebidas, Sobremesas.
+// Item que não tem hoje não aparece. Categoria sem item não aparece.
+function draw(){const I=P.map((p,i)=>i).filter(i=>P[i].disponivel!==false);
+ const tp=i=>P[i].tipo||'prato',dest=i=>P[i].nv||!!P[i].selo,porPreco=(a,b)=>P[a].preco-P[b].preco||P[a].nome.localeCompare(P[b].nome,'pt-BR');
+ const D=I.filter(i=>dest(i)&&!['bebida','sobremesa'].includes(tp(i))).sort((a,b)=>(P[b].nv?1:0)-(P[a].nv?1:0)||porPreco(a,b));
+ const R=I.filter(i=>!D.includes(i));
+ const PR=[...R.filter(i=>tp(i)==='prato').sort(porPreco),...R.filter(i=>tp(i)==='acompanhamento').sort(porPreco)];
+ const C=[['Destaque',D],['Pratos',PR],['Bebidas',R.filter(i=>tp(i)==='bebida').sort(porPreco)],['Sobremesas',R.filter(i=>tp(i)==='sobremesa').sort(porPreco)]].filter(c=>c[1].length);
+ $('grid').innerHTML=C.length?C.map(([t,L])=>`<h2 class="cat">${t}</h2><section class="grid">${L.map(i=>card(P[i],i)).join('')}</section>`).join(''):'<p style="color:var(--mute)">Hoje o cardápio está sendo atualizado. Fale com a gente pelo WhatsApp (71) 98156-8965.</p>'}
 const fv=id=>$(id).value.trim();
 const bNome=()=>fv('fb')==='__outro'?fv('fbo'):fv('fb');
 // Frete grátis a partir deste valor em pratos, só nos bairros da lista. O mesmo valor está em lib/cardapio.mjs (registro do pedido).
@@ -158,7 +172,7 @@ function render(){
   const msg=`Olá! Quero pedir do cardápio de grupo:\n${itens}\nSubtotal dos pratos: ${brl(t)}${F===null?' (sem o frete)':''}\n\n*Entrega*\nNome: ${fv('fn')}\nEndereço: ${fv('fr')} – ${bNome()}${fv('fc')?'\nComplemento: '+fv('fc'):''}\n${fu?(dsc?`Fidelidade: usar saldo de ${brl(dsc)}\n`:'Fidelidade: quero usar meu saldo neste pedido.\n'):''}${F===null?`Frete: a confirmar pela equipe\n${dsc?`Total com desconto: ${brl(t-dsc)} (sem o frete)\n`:''}`:`${F===0?'Frete grátis':'Frete: '+brl(F)}\n*TOTAL A PAGAR: ${brl(tp)}*\n`}${(()=>{const cc=document.querySelector('input[name=pg]:checked').value==='cc';const ok=F!==null;return cc?'Pagamento: Cartão de crédito. '+(ok?`Aguardo o link de pagamento de ${brl(tp)}.`:'Aguardo o valor do frete e o link de pagamento com o total.'):'Pagamento: Pix (chave telefone 71 98156-8965). '+(ok?`Vou pagar o total de ${brl(tp)}.`:'Aguardo o valor do frete para pagar o total.')})()}`;
   $('cta').href=pode?`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`:'#';
 }
-$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p!=null)Q[+b.dataset.p]++;else if(b.dataset.m!=null)Q[+b.dataset.m]=Math.max(0,Q[+b.dataset.m]-1);draw();render()});
+$('grid').addEventListener('click',e=>{const d=e.target.closest('p[data-d]');if(d){d.classList.toggle('full');return}const b=e.target.closest('button');if(!b)return;if(b.dataset.p!=null)Q[+b.dataset.p]++;else if(b.dataset.m!=null)Q[+b.dataset.m]=Math.max(0,Q[+b.dataset.m]-1);draw();render()});
 // GA4 só depois do "Aceitar"
 const GA='G-4MN3JNL42V',CK='ck_cardapio';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
 let gaOn=false;function gaLoad(){if(gaOn)return;gaOn=true;const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA;document.head.appendChild(sc);gtag('js',new Date());gtag('config',GA)}
